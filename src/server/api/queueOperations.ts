@@ -3,7 +3,7 @@ import { api } from "./router.ts";
 import { authenticateJWT } from "./authenticateJWT.ts";
 import { player } from "@/createPlayer.ts";
 import { QueueMetadata } from "@/lib/types.ts";
-import { createAudioFilterEmbed, createMusicEmbed } from "@/lib/embeds.ts";
+import { createAudioFilterEmbed, createMusicEmbed, createVolumeEmbed } from "@/lib/embeds.ts";
 import { Colors, EmbedBuilder } from "discord.js";
 import {
     FILTERS_OFF,
@@ -105,6 +105,45 @@ api.post("/queue/skip", authenticateJWT, async (_, res) => {
     });
 
     res.sendStatus(204);
+});
+
+api.post("/queue/volume", authenticateJWT, async (req, res) => {
+    const { user, guild } = res.locals.auth;
+    const queue = player.getQueue<QueueMetadata>(guild);
+    if (!queue) return res.status(404).json({
+        message: "Could not find that guild"
+    });
+
+    const rawVolume = req.body?.volume;
+    if (typeof rawVolume !== "number" || !Number.isFinite(rawVolume) || rawVolume < 0 || rawVolume > 200) {
+        return res.status(400).json({
+            message: "Invalid volume value"
+        });
+    }
+
+    if (!queue.currentTrack) return res.status(409).json({
+        message: "Invalid queue state"
+    });
+
+    const volume = await queue.node.setVolume(Math.round(rawVolume));
+
+    const embed = createVolumeEmbed(volume);
+    embed.setDescription(`${embed.data.description}\n-# Changed by <@${user}> via 🌐`);
+
+    await queue.metadata.channel.send({
+        embeds: [embed]
+    });
+
+    res.json({ volume });
+});
+
+api.get("/queue/volume", authenticateJWT, async (_, res) => {
+    const { guild } = res.locals.auth;
+    const queue = player.getQueue<QueueMetadata>(guild);
+
+    res.json({
+        volume: queue ? queue.node.volume : 100
+    });
 });
 
 api.post("/queue/filters", authenticateJWT, async (req, res) => {

@@ -23,6 +23,16 @@ export function createMusicEmbed(track: Track, queue?: GuildQueue, titleOverride
     return embed;
 }
 
+export function createVolumeEmbed(volume: number) {
+    const level = Math.max(0, Math.min(200, Math.round(volume)));
+    const icon = level === 0 ? "🔇" : "🔊";
+
+    return new EmbedBuilder()
+        .setTitle(`${icon} Playback Volume`)
+        .setDescription(`The playback volume is now **${level}%**.`)
+        .setColor(Colors.Blue);
+}
+
 export function createAudioFilterEmbed(queue: GuildQueue) {
     const embed = new EmbedBuilder()
         .setTitle("Audio Playback Filters")

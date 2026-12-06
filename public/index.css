@@ -814,6 +814,59 @@ button {
     overflow-wrap: anywhere;
 }
 
+/* ----------------------------------------------------------- volume panel */
+
+.volume-panel {
+    position: fixed;
+    z-index: 45;
+    right: 20px;
+    bottom: 84px;
+    width: 220px;
+    max-width: calc(100vw - 32px);
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.volume-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.volume-head h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.volume-value {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.volume-range {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.volume-range:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.volume-range:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
 /* ---------------------------------------------------------- filters panel */
 
 .filters-panel {
@@ -1100,6 +1153,12 @@ button {
     }
 
     .filters-panel {
+        left: 12px;
+        right: 12px;
+        width: auto;
+    }
+
+    .volume-panel {
         left: 12px;
         right: 12px;
         width: auto;

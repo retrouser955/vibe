@@ -319,14 +319,14 @@
   resolved "https://registry.yarnpkg.com/@csstools/css-tokenizer/-/css-tokenizer-4.0.2.tgz#7c11bbc7e2912a7def676d72ba6e00895aadc0d5"
   integrity sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==
 
-"@discord-player/plugin-host@8.0.0-dev.10", "@discord-player/plugin-host@^8.0.0-dev.10":
-  version "8.0.0-dev.10"
-  resolved "https://registry.yarnpkg.com/@discord-player/plugin-host/-/plugin-host-8.0.0-dev.10.tgz#724c3d9aca716f338a699e0d3ba3ef96ffc89762"
-  integrity sha512-nj5Qwqzq7FE6EOw5R+Z7SCz5stG1mvK3FFa6m3poI9JmQmMzOYipwPHBBBQxbguetYisZi9ue82x7Y5433J/4g==
+"@discord-player/plugin-host@8.0.0-dev.15", "@discord-player/plugin-host@^8.0.0-dev.15":
+  version "8.0.0-dev.15"
+  resolved "https://registry.yarnpkg.com/@discord-player/plugin-host/-/plugin-host-8.0.0-dev.15.tgz#6fb3aa5bfde470c0273389cb644fcd89a03e4c63"
+  integrity sha512-vitUcrexGXh2WF8/71CyRSTdeWONUKzP6SeFtuRe1uQ1LssgPHMakHzWDlEJyI+XddwwhSWciDK2Z6B35EdSUQ==
   dependencies:
     "@discordjs/collection" "^2.1.1"
-    "@remedia/client" "0.3.0"
-    "@remedia/plugin-host" "0.3.0"
+    "@remedia/client" "0.4.0"
+    "@remedia/plugin-host" "0.4.0"
     zod "^4.6.7"
 
 "@discordjs/builders@^1.15.0":
@@ -440,6 +440,14 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
+"@mithron/deezer-music-metadata@^1.0.3":
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/@mithron/deezer-music-metadata/-/deezer-music-metadata-1.0.3.tgz#efc35b880e85f1ae8fc575a03bf5268429d5ed4e"
+  integrity sha512-/RwhXUp7pfGRNoWOODOTA+ZtSCD0MnY6MDRRCbXXynMIGCOJUBUXXhCtuw6Z+2f785ggoSqwNSi1U6bsbJWBvw==
+  dependencies:
+    axios "^0.27.2"
+    cheerio "^1.0.0-rc.12"
+
 "@napi-rs/canvas-android-arm64@1.1.0":
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-1.1.0.tgz#401e55e6faa787ee5aaf189244557252824b80cf"
@@ -529,101 +537,101 @@
   dependencies:
     quansync "^1.0.0"
 
-"@remedia/client@0.3.0":
-  version "0.3.0"
-  resolved "https://registry.yarnpkg.com/@remedia/client/-/client-0.3.0.tgz#68a20ab9884f6434d23309a8ca0cfa23ac4557cc"
-  integrity sha512-js5YO9+K/mkcbl8LBle26FWFk7JMf1EY/hvd2gwJTy13fg8I77X+eycdN8QFaliCccHov/yagCoAjCjeLmD+1Q==
+"@remedia/client@0.4.0":
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/@remedia/client/-/client-0.4.0.tgz#34961f27a2e3398f3af0cebb120a9683bb3c782e"
+  integrity sha512-Xy7gNTWODzzio/l6uwx4sqSfKCaQseqqoVcQw/GV3iuZLgW0yUNWgQZLHurojUnhO2qT/U3XMtDpo2e6qH3j3w==
   dependencies:
     ws "^8.22.1"
 
-"@remedia/node-android-arm-eabi@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm-eabi/-/node-android-arm-eabi-0.2.2.tgz#28cb609bb88483a5add9be0381674167c5d34d8a"
-  integrity sha512-CaQs8XvHCG+w4/8OhbUA71tuD6NBU6sQ0YkgEniVWcIEfTBLbVJzZlXKxohzgzJwfKH3umBHo26du8q5xm8SGg==
+"@remedia/node-android-arm-eabi@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm-eabi/-/node-android-arm-eabi-0.5.0.tgz#ea2236f49bf0962c1fba912781470161e46eb9ca"
+  integrity sha512-40OekLsSLgus1vk9V2ZhBazjAD/EaPIzb1T0FEa2oq/icFN+hXFWYBAHLlFxhs4qy5x9zWYBhHf+0VOGWJmvDQ==
 
-"@remedia/node-android-arm64@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm64/-/node-android-arm64-0.2.2.tgz#5060944b5e1aac631561ee36e28701c59c3583d2"
-  integrity sha512-DoJYos+w45sRoFVLFRHkWhHYolqc+StWxTriDryyTOQVmVeWaRSUaQxSVlzNIjHPbswp/11Z9+KzhYUCNA/3og==
+"@remedia/node-android-arm64@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm64/-/node-android-arm64-0.5.0.tgz#82ca366367cf9921e07bce1743748ff4c86e8bdc"
+  integrity sha512-GkT+Bm6mUTRADjXFyMXf40qthmBfSYB8CtuEfw/cu0jNj7X58G6szDLhJZH7ZYAGqYD8E7/OL8xoibsdo4qMaA==
 
-"@remedia/node-darwin-arm64@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-arm64/-/node-darwin-arm64-0.2.2.tgz#531da86aab307870ace14b5730ce5d238151d2b9"
-  integrity sha512-rGU8xSvc75SVTy+4xhwt0Us6Vps81hpS+h5CtLz8SsqxZeos0Lru/6XDXZ9/YhsvGg16r6bc5VeyOXfWPdKEoA==
+"@remedia/node-darwin-arm64@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-arm64/-/node-darwin-arm64-0.5.0.tgz#61f400061c127c3e716d90c64fede7a62131b88f"
+  integrity sha512-mSP/cMscCcgRbh+jcpG1K3Rtka7Zw3RGTMmAxH7IIm26jOQRjWAR3gNgKY76WNwKgDcIrCJ0rV3QHc8TThlJNA==
 
-"@remedia/node-darwin-x64@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-x64/-/node-darwin-x64-0.2.2.tgz#932bf557a7046ac05129fae8a0f7f49810b7f177"
-  integrity sha512-4pu+T3zn8yhvMdkEGpLlf5sFQyY/DZorlA9tptOxyYi+Yri5VM4ydCXCeFaUnQjl0NheCJkDB4ObuPcpBCxtcQ==
+"@remedia/node-darwin-x64@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-x64/-/node-darwin-x64-0.5.0.tgz#bb18cdf65528915dbdeb3e89912d958de5fd6989"
+  integrity sha512-jxNXWAax1no/52CvI0Q1XNnJ8H1XMLbIR9eM2TvjLy9jKI9N0Gzh/TutC1/7ccbxKDtVlKaraSp8N+BcKsL8xg==
 
-"@remedia/node-freebsd-x64@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-freebsd-x64/-/node-freebsd-x64-0.2.2.tgz#eb1d9dd484a4ada3fb98e98f901b0fa9f257eaa7"
-  integrity sha512-WYEGP7T5gsPOMEAKAWgpf8atcMTHYUb4sGSf3drjlfKnhnndlEAjAxoUj7HmfE9A6LWhjZ0H/cYYKL58GGg9iw==
+"@remedia/node-freebsd-x64@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-freebsd-x64/-/node-freebsd-x64-0.5.0.tgz#7870389bc35cae57430aad561885007834943e1a"
+  integrity sha512-mw0cHCCMEoQVSO1y9Z3/yahdOBP0VQBaym3BBMc1i4UpGMArx5JGRizDz4+XTNYe2Kovup/rQxsQeEEKHlvkog==
 
-"@remedia/node-linux-arm-gnueabihf@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm-gnueabihf/-/node-linux-arm-gnueabihf-0.2.2.tgz#aa9d5cc71ee6473ce29d9403294ef1f27c1708bc"
-  integrity sha512-BUErbewjKdG0YyvSj3QmWVxRaAOTGNfszhBo2EYAkiNPKAbkfcLNbopJCUbrHCvjymaBHmG+onLdITDUWMBsgg==
+"@remedia/node-linux-arm-gnueabihf@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm-gnueabihf/-/node-linux-arm-gnueabihf-0.5.0.tgz#2d470581c2960292c8260aa01d7acfaa096e3a32"
+  integrity sha512-R4uXSUmaNOFPRMTZ7HZS4fHhXAV4OxzVXbOAwya24lfov0Y60gYsAbcXiKZ/etzWQ24sQ4B30v0lu60Y9iiuWQ==
 
-"@remedia/node-linux-arm64-gnu@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-gnu/-/node-linux-arm64-gnu-0.2.2.tgz#60cfcee42700016935b2edbb89240c677946d92e"
-  integrity sha512-5Dg/QkLr63Q1mqlRx7kmV/ZIPNTn8WP029XLD48E6XwqcQp2d9f6z9/ZbDTnpDfia04IvlQefsx35fikb4Ua8Q==
+"@remedia/node-linux-arm64-gnu@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-gnu/-/node-linux-arm64-gnu-0.5.0.tgz#b4ca90cb0c5ce5898d75da50dc5759250ed65740"
+  integrity sha512-aD9iu/BG96SjbU0oDpI47jHVUvlCi2RELEYVCoMJtl8rVL94w6f92BSRRMukhUDNe8Vq30hfVcqaFYBt/k/Ujw==
 
-"@remedia/node-linux-arm64-musl@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-musl/-/node-linux-arm64-musl-0.2.2.tgz#4467aa5bdda71ef84abf33dd4b04c73a45aa93aa"
-  integrity sha512-NhThTBePL4zzspxetU3se0pDnbAHygWU2hs6E2hFWx55hY4a3TrFa5nD4SCShapp6JwVGWvrDLKlt6ANFnuP0Q==
+"@remedia/node-linux-arm64-musl@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-musl/-/node-linux-arm64-musl-0.5.0.tgz#d8b1ba4e5355bf4235c0891ba9e4e80807e1616e"
+  integrity sha512-iAWKE6n0MbASiDY7oXVNdN7OMGsAjfBomrUDM58sGSPZ9FN68bQpa2LSWsQumVslmgw9zzvBE0rJcHkU2zlk7A==
 
-"@remedia/node-linux-x64-gnu@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-gnu/-/node-linux-x64-gnu-0.2.2.tgz#21f1fd23951d5155b8e983d359fa06ea88024659"
-  integrity sha512-7y7stUZV92zYTmUtnDF0ZZD95fSkjBNENQ6oHMNCM1aFMyM4UOxWtlcVkyI+UqABd1z2Uk2M37becptxYST4OQ==
+"@remedia/node-linux-x64-gnu@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-gnu/-/node-linux-x64-gnu-0.5.0.tgz#348779f9c9fe0bf6fdd2e8329d023296483664f5"
+  integrity sha512-bQtVnlc+84ATrB7YUG4vLHB5noqywRE91x8ZpoQK0cXkuKcS8wxIWrQ23JcN1TW6ZK5a2g4iPYc4ikCtcQJgHA==
 
-"@remedia/node-linux-x64-musl@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-musl/-/node-linux-x64-musl-0.2.2.tgz#b823e15f7eabab63d08428248180d7b37e7d7651"
-  integrity sha512-LkiHjxsb9YUDLkwwvuvWAo6JHUExj97SPAcXpZCc2md9lD4LhxkPF3bsQgXEyr4aygG4q/QP78AWCYq/hRXJNg==
+"@remedia/node-linux-x64-musl@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-musl/-/node-linux-x64-musl-0.5.0.tgz#8c2bcb5621796dd881591d9541e4599e83106eb6"
+  integrity sha512-u9z2dd3j254IbQlRIJ17gHs5ZGWNQJhuyRJkNcl7CeptN1L7oBzwrGoxHsKig9VfuAaHFRlVLjVUVMmxGTjPWA==
 
-"@remedia/node-win32-arm64-msvc@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-win32-arm64-msvc/-/node-win32-arm64-msvc-0.2.2.tgz#c3289b3ab02d40e87e9fa829c215c2b5a6f09f44"
-  integrity sha512-tyHu4JviVSSGXHuv9ULAKoAISY8f+ZXd29GKxsX7yvUfAL1sre/eeynWosC6hcHrrPBMZKE6rQWmBkPprPPW5g==
+"@remedia/node-win32-arm64-msvc@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-win32-arm64-msvc/-/node-win32-arm64-msvc-0.5.0.tgz#a84ccb6f6f1f09742bc3eec227c75191a1315f7b"
+  integrity sha512-S7QomCMPweNylSkQoVZ3X4oktqjaibqFsPJTkqRq/ssMoAnuDhocFxI3v44rjucViXIuS/+C9LtSTfpR6GffoQ==
 
-"@remedia/node-win32-ia32-msvc@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-win32-ia32-msvc/-/node-win32-ia32-msvc-0.2.2.tgz#8866297d3619167d72dd4896582c9cb6f43c87d9"
-  integrity sha512-2irpVI1RXdWL/yPIk4G0D4MSJ445QTqsUEPjaZybtYsbte45xbPq3zApvWT9qrkC6r0Zt63QXgNF2EJRPj2Z8g==
+"@remedia/node-win32-ia32-msvc@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-win32-ia32-msvc/-/node-win32-ia32-msvc-0.5.0.tgz#29ecdd0bd6207ea497e457d66e6498cca164ba9f"
+  integrity sha512-3CBG8fozvbdEsDs1JdTdpAfzS/pPse9Ts3sAV/Wh80+qzBcR9S2Dh+0M1Bmv/yt7MJnO6jiXWyISbX+Og00WcA==
 
-"@remedia/node-win32-x64-msvc@0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node-win32-x64-msvc/-/node-win32-x64-msvc-0.2.2.tgz#4e81364ec92793ff55451fe1e4bcdf21e8268d72"
-  integrity sha512-z0DC/iAkmkL6MX8Xuqc32cR5ZNT11mwoEgjNzkofKb2qhDq1qqIMNldYj2Tb9OZKRbJvvtqKnrkasel4OMUUcg==
+"@remedia/node-win32-x64-msvc@0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node-win32-x64-msvc/-/node-win32-x64-msvc-0.5.0.tgz#436874058e947b0fd643ee4612f40770d862282e"
+  integrity sha512-NIH+qKM9Wzb9w3s0VP7KYwnUInNl5g09ZNUzNy9ieCS8WNmKuDsqcs9/yANh64C3W6qLhzeQ0GDDnd470+n7YA==
 
-"@remedia/node@^0.2.2":
-  version "0.2.2"
-  resolved "https://registry.yarnpkg.com/@remedia/node/-/node-0.2.2.tgz#bfc439c7db20f1042f3d5b3a40de2dadb2394abe"
-  integrity sha512-TxiaKPAe9w/CAHv34jSSUX0I46QP0xDvMgjuNpvvUt4npy1uGsvcx6KY9jCkLp5Zqj1qa4Rklown398qoMYl7Q==
+"@remedia/node@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@remedia/node/-/node-0.5.0.tgz#263fe7fe19e59741f884c2c93f9d2260c25e0ed7"
+  integrity sha512-R/rZk7l1CWQggNrwliAKz4eEhCl08QlrHFYkEGqHH7XTYMN/GfJJ1hN67W2xzjZL5VCx9abq7ULYS7CPOBRlQw==
   optionalDependencies:
-    "@remedia/node-android-arm-eabi" "0.2.2"
-    "@remedia/node-android-arm64" "0.2.2"
-    "@remedia/node-darwin-arm64" "0.2.2"
-    "@remedia/node-darwin-x64" "0.2.2"
-    "@remedia/node-freebsd-x64" "0.2.2"
-    "@remedia/node-linux-arm-gnueabihf" "0.2.2"
-    "@remedia/node-linux-arm64-gnu" "0.2.2"
-    "@remedia/node-linux-arm64-musl" "0.2.2"
-    "@remedia/node-linux-x64-gnu" "0.2.2"
-    "@remedia/node-linux-x64-musl" "0.2.2"
-    "@remedia/node-win32-arm64-msvc" "0.2.2"
-    "@remedia/node-win32-ia32-msvc" "0.2.2"
-    "@remedia/node-win32-x64-msvc" "0.2.2"
+    "@remedia/node-android-arm-eabi" "0.5.0"
+    "@remedia/node-android-arm64" "0.5.0"
+    "@remedia/node-darwin-arm64" "0.5.0"
+    "@remedia/node-darwin-x64" "0.5.0"
+    "@remedia/node-freebsd-x64" "0.5.0"
+    "@remedia/node-linux-arm-gnueabihf" "0.5.0"
+    "@remedia/node-linux-arm64-gnu" "0.5.0"
+    "@remedia/node-linux-arm64-musl" "0.5.0"
+    "@remedia/node-linux-x64-gnu" "0.5.0"
+    "@remedia/node-linux-x64-musl" "0.5.0"
+    "@remedia/node-win32-arm64-msvc" "0.5.0"
+    "@remedia/node-win32-ia32-msvc" "0.5.0"
+    "@remedia/node-win32-x64-msvc" "0.5.0"
 
-"@remedia/plugin-host@0.3.0":
-  version "0.3.0"
-  resolved "https://registry.yarnpkg.com/@remedia/plugin-host/-/plugin-host-0.3.0.tgz#61711dce525c8a26cb2428cdd2d72a244dff7a98"
-  integrity sha512-FQLQHaMZpHCmZ84TbbvQSvtOY3gqQtl1gw6RakJCKWsTV4Pc/utnpwMTVxN0Wgw1RD7autPqpW6+vJpGJmAGiA==
+"@remedia/plugin-host@0.4.0":
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/@remedia/plugin-host/-/plugin-host-0.4.0.tgz#067e5e91c1ba553bdb6d72159370b4883bafb32f"
+  integrity sha512-l0i7sK5NEGUkh4Py74iWQB86noy6m/iZSAQ4TEmLDDrrGkBN71rCeovmCRAe9Puukfqg3T0jYxQ5vu7P/QJ+ig==
 
 "@rolldown/binding-android-arm-eabi@1.2.16":
   version "1.2.16"
@@ -1066,6 +1074,19 @@ ansis@^4.3.1:
   resolved "https://registry.yarnpkg.com/ansis/-/ansis-4.5.0.tgz#4b6c95745ef7cef18882206bdaa1aac76346f3d0"
   integrity sha512-KwIVkfFfJSSzBmZhDGuTmkhWqTdyB5oNVzzznBJbBZ5bZtHiqSrcugRF0RKJKT4Ss3d7ZrcjnlFVDlQNmtWfWw==
 
+asynckit@^0.4.0:
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/asynckit/-/asynckit-0.4.0.tgz#c79ed97f7f34cb8f2ba1bc9790bcc366474b4b79"
+  integrity sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==
+
+axios@^0.27.2:
+  version "0.27.2"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-0.27.2.tgz#207658cc8621606e586c85db4b41a750e756d972"
+  integrity sha512-t+yRIyySRTp/wua5xEr+z1q60QmLq8ABsS5O9Me1AsE5dfKqgnCFzwiCZZ/cGNd1lq4/7akDWMxdhVlucjmnOQ==
+  dependencies:
+    follow-redirects "^1.14.9"
+    form-data "^4.0.0"
+
 balanced-match@^4.0.2:
   version "4.0.4"
   resolved "https://registry.yarnpkg.com/balanced-match/-/balanced-match-4.0.4.tgz#bfb10662feed8196a2c62e7c68e17720c274179a"
@@ -1087,6 +1108,11 @@ bidi-js@^1.0.3:
   integrity sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg==
   dependencies:
     require-from-string "^2.0.2"
+
+blowfish-node@^1.1.4:
+  version "1.1.4"
+  resolved "https://registry.yarnpkg.com/blowfish-node/-/blowfish-node-1.1.4.tgz#37bfe62a08f6d6026407399ad214c44d5bb4e01f"
+  integrity sha512-Iahpxc/cutT0M0tgwV5goklB+EzDuiYLgwJg050AmUG2jSIOpViWMLdnRgBxzZuNfswAgHSUiIdvmNdgL2v6DA==
 
 body-parser@^2.3.0:
   version "2.4.0"
@@ -1167,6 +1193,35 @@ chalk@^5.6.2:
   resolved "https://registry.yarnpkg.com/chalk/-/chalk-5.6.2.tgz#b1238b6e23ea337af71c7f8a295db5af0c158aea"
   integrity sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==
 
+cheerio-select@^2.1.0:
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/cheerio-select/-/cheerio-select-2.1.0.tgz#4d8673286b8126ca2a8e42740d5e3c4884ae21b4"
+  integrity sha512-9v9kG0LvzrlcungtnJtpGNxY+fzECQKhK4EGJX2vByejiMX84MFNQw4UxPJl3bFbTMw+Dfs37XaIkCwTZfLh4g==
+  dependencies:
+    boolbase "^1.0.0"
+    css-select "^5.1.0"
+    css-what "^6.1.0"
+    domelementtype "^2.3.0"
+    domhandler "^5.0.3"
+    domutils "^3.0.1"
+
+cheerio@^1.0.0-rc.12:
+  version "1.2.0"
+  resolved "https://registry.yarnpkg.com/cheerio/-/cheerio-1.2.0.tgz#f23b777c49021ead7475dcf3390d3535a7f896d6"
+  integrity sha512-WDrybc/gKFpTYQutKIK6UvfcuxijIZfMfXaYm8NMsPQxSYvf+13fXUJ4rztGGbJcBQ/GF55gvrZ0Bc0bj/mqvg==
+  dependencies:
+    cheerio-select "^2.1.0"
+    dom-serializer "^2.0.0"
+    domhandler "^5.0.3"
+    domutils "^3.2.2"
+    encoding-sniffer "^0.2.1"
+    htmlparser2 "^10.1.0"
+    parse5 "^7.3.0"
+    parse5-htmlparser2-tree-adapter "^7.1.0"
+    parse5-parser-stream "^7.1.2"
+    undici "^7.19.0"
+    whatwg-mimetype "^4.0.0"
+
 chokidar@^4.0.3:
   version "4.0.3"
   resolved "https://registry.yarnpkg.com/chokidar/-/chokidar-4.0.3.tgz#7be37a4c03c9aee1ecfe862a4a23b2c70c205d30"
@@ -1190,6 +1245,13 @@ code-block-writer@^13.0.3:
   version "13.0.3"
   resolved "https://registry.yarnpkg.com/code-block-writer/-/code-block-writer-13.0.3.tgz#90f8a84763a5012da7af61319dd638655ae90b5b"
   integrity sha512-Oofo0pq3IKnsFtuHqSF7TqBfr71aeyZDVJ0HpmqB7FBM2qEigL0iPONSCZSO9pE9dZTAxANe5XHG9Uy0YMv8cg==
+
+combined-stream@^1.0.8:
+  version "1.0.8"
+  resolved "https://registry.yarnpkg.com/combined-stream/-/combined-stream-1.0.8.tgz#c3d45a8b34fd730631a110a8a2520682b31d5a7f"
+  integrity sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==
+  dependencies:
+    delayed-stream "~1.0.0"
 
 commander@^15.0.0:
   version "15.1.0"
@@ -1294,6 +1356,11 @@ defu@^6.1.7:
   resolved "https://registry.yarnpkg.com/defu/-/defu-6.1.7.tgz#72543567c8e9f97ff13ce402b6dbe09ac5ae4d23"
   integrity sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==
 
+delayed-stream@~1.0.0:
+  version "1.0.0"
+  resolved "https://registry.yarnpkg.com/delayed-stream/-/delayed-stream-1.0.0.tgz#df3ae199acadfb7d440aaae0b29e2272b24ec619"
+  integrity sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==
+
 depd@^2.0.0, depd@~2.0.0:
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/depd/-/depd-2.0.0.tgz#b696163cc757560d09cf22cc8fad1571b79e76df"
@@ -1322,6 +1389,14 @@ discord-api-types@^0.38.1, discord-api-types@^0.38.33, discord-api-types@^0.38.5
   resolved "https://registry.yarnpkg.com/discord-api-types/-/discord-api-types-0.38.57.tgz#f9ab83136401e284079462ac0c6b5c6509efeb6e"
   integrity sha512-R1CTSSt4RshqCq23j2Xq2ZscvzB4LzG9OB1CYQdKUGdw8Ti/oF/72EEtK2mNpagG/Vj9NcBT7dw9lKLf+Dacfg==
 
+discord-player-deezer@^3.0.0-dev.0:
+  version "3.0.0-dev.0"
+  resolved "https://registry.yarnpkg.com/discord-player-deezer/-/discord-player-deezer-3.0.0-dev.0.tgz#94bee7111040fe35ebfccc1edcf98daacb80374c"
+  integrity sha512-u5va6JGxQcccKGIdunZ9dvk5WARkybgOkKAK0wwuCDG7s1fpgLa/16W5wQW13r12rGcMsfXkQrZIAPWPYFOF+A==
+  dependencies:
+    "@mithron/deezer-music-metadata" "^1.0.3"
+    blowfish-node "^1.1.4"
+
 discord-player-spotify@^1.1.9:
   version "1.1.9"
   resolved "https://registry.yarnpkg.com/discord-player-spotify/-/discord-player-spotify-1.1.9.tgz#acb3e01a3b6f2e8836fc0e7f1b9395a17b30090f"
@@ -1338,14 +1413,14 @@ discord-player-youtubei@^3.1.3:
   dependencies:
     youtubei.js "^18.3.0"
 
-discord-player@^8.0.0-dev.10:
-  version "8.0.0-dev.10"
-  resolved "https://registry.yarnpkg.com/discord-player/-/discord-player-8.0.0-dev.10.tgz#59d964edf006ecc7c86f07b07716748ea8e2b158"
-  integrity sha512-SjKvPtgIkfZEXR1E/YRowIw2BWb1FbU9/gsC80+bZhZua52ipPda6VO68sBXG7hkqhBiYKoknEXLFzuohDlLSQ==
+discord-player@^8.0.0-dev.15:
+  version "8.0.0-dev.15"
+  resolved "https://registry.yarnpkg.com/discord-player/-/discord-player-8.0.0-dev.15.tgz#0d7dad9a5b77866688012fae2e18a0de2578e72c"
+  integrity sha512-zR2h3KMaWl+Nla1g+jLB4qQBP7Ayrvy93RXXm5OvHt3ouGPQo72XvHWFgNzQlp/BHzPeC2P2tQ42O/GwTUd3ew==
   dependencies:
-    "@discord-player/plugin-host" "8.0.0-dev.10"
+    "@discord-player/plugin-host" "8.0.0-dev.15"
     "@discordjs/collection" "^2.1.1"
-    "@remedia/client" "0.3.0"
+    "@remedia/client" "0.4.0"
     zod "^4.6.7"
 
 discord.js@^14.28.1:
@@ -1388,7 +1463,7 @@ domhandler@^5.0.2, domhandler@^5.0.3:
   dependencies:
     domelementtype "^2.3.0"
 
-domutils@^3.0.1:
+domutils@^3.0.1, domutils@^3.2.2:
   version "3.2.2"
   resolved "https://registry.yarnpkg.com/domutils/-/domutils-3.2.2.tgz#edbfe2b668b0c1d97c24baf0f1062b132221bc78"
   integrity sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==
@@ -1438,6 +1513,14 @@ encodeurl@^2.0.0:
   resolved "https://registry.yarnpkg.com/encodeurl/-/encodeurl-2.0.1.tgz#f268548822bd87b5b4fdce83c56388c6d33c9de6"
   integrity sha512-Ev/hIyePLZtpL98x562lvPtenrUfGr0lfaf44HFZ+hDEwso7ccV9QAZrEVLg0hxNAzygaAFxy2dYaAKKM0G06A==
 
+encoding-sniffer@^0.2.1:
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/encoding-sniffer/-/encoding-sniffer-0.2.1.tgz#396ec97ac22ce5a037ba44af1992ac9d46a7b819"
+  integrity sha512-5gvq20T6vfpekVtqrYQsSCFZ1wEg5+wW0/QaZMWkFr6BqD3NfKs0rLCx4rrVlSWJeZb5NBJgVLswK/w2MWU+Gw==
+  dependencies:
+    iconv-lite "^0.6.3"
+    whatwg-encoding "^3.1.1"
+
 engine.io-parser@~5.2.1:
   version "5.2.3"
   resolved "https://registry.yarnpkg.com/engine.io-parser/-/engine.io-parser-5.2.3.tgz#00dc5b97b1f233a23c9398d0209504cf5f94d92f"
@@ -1463,6 +1546,16 @@ entities@^4.2.0:
   resolved "https://registry.yarnpkg.com/entities/-/entities-4.5.0.tgz#5d268ea5e7113ec74c4d033b79ea5a35a488fb48"
   integrity sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==
 
+entities@^6.0.0:
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/entities/-/entities-6.0.1.tgz#c28c34a43379ca7f61d074130b2f5f7020a30694"
+  integrity sha512-aN97NXWF6AWBTahfVOIrB/NShkzi5H7F9r1s9mD3cDj4Ko5f2qhhVoYMibXF7GlLveb/D2ioWay8lxI97Ven3g==
+
+entities@^7.0.1:
+  version "7.0.1"
+  resolved "https://registry.yarnpkg.com/entities/-/entities-7.0.1.tgz#26e8a88889db63417dcb9a1e79a3f1bc92b5976b"
+  integrity sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==
+
 entities@^9.0.0:
   version "9.0.0"
   resolved "https://registry.yarnpkg.com/entities/-/entities-9.0.0.tgz#c45df3cdbc5ce805474759f4ec4ea7907d9d5477"
@@ -1484,6 +1577,16 @@ es-object-atoms@^1.0.0, es-object-atoms@^1.1.1:
   integrity sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw==
   dependencies:
     es-errors "^1.3.0"
+
+es-set-tostringtag@^2.1.0:
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/es-set-tostringtag/-/es-set-tostringtag-2.1.0.tgz#f31dbbe0c183b00a6d26eb6325c810c0fd18bd4d"
+  integrity sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA==
+  dependencies:
+    es-errors "^1.3.0"
+    get-intrinsic "^1.2.6"
+    has-tostringtag "^1.0.2"
+    hasown "^2.0.2"
 
 escalade@^3.2.0:
   version "3.2.0"
@@ -1566,6 +1669,22 @@ finalhandler@^2.1.0:
     parseurl "^1.3.3"
     statuses "^2.0.1"
 
+follow-redirects@^1.14.9:
+  version "1.16.3"
+  resolved "https://registry.yarnpkg.com/follow-redirects/-/follow-redirects-1.16.3.tgz#62b60932427f616327014a5e401e8fc5e9027e9b"
+  integrity sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==
+
+form-data@^4.0.0:
+  version "4.0.6"
+  resolved "https://registry.yarnpkg.com/form-data/-/form-data-4.0.6.tgz#28e864e1b786dbebb68db1f452f9635278665827"
+  integrity sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==
+  dependencies:
+    asynckit "^0.4.0"
+    combined-stream "^1.0.8"
+    es-set-tostringtag "^2.1.0"
+    hasown "^2.0.4"
+    mime-types "^2.1.35"
+
 forwarded@0.2.0:
   version "0.2.0"
   resolved "https://registry.yarnpkg.com/forwarded/-/forwarded-0.2.0.tgz#2269936428aad4c15c7ebe9779a84bf0b2a81811"
@@ -1591,7 +1710,7 @@ get-east-asian-width@^1.5.0:
   resolved "https://registry.yarnpkg.com/get-east-asian-width/-/get-east-asian-width-1.7.0.tgz#7ee99f0bd5ab7c622002deeabba232923726d1d4"
   integrity sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q==
 
-get-intrinsic@^1.2.5, get-intrinsic@^1.3.0:
+get-intrinsic@^1.2.5, get-intrinsic@^1.2.6, get-intrinsic@^1.3.0:
   version "1.3.0"
   resolved "https://registry.yarnpkg.com/get-intrinsic/-/get-intrinsic-1.3.0.tgz#743f0e3b6964a93a5491ed1bffaae054d7f98d01"
   integrity sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==
@@ -1643,12 +1762,19 @@ gopd@^1.2.0:
   resolved "https://registry.yarnpkg.com/gopd/-/gopd-1.2.0.tgz#89f56b8217bdbc8802bd299df6d7f1081d7e51a1"
   integrity sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==
 
-has-symbols@^1.1.0:
+has-symbols@^1.0.3, has-symbols@^1.1.0:
   version "1.1.0"
   resolved "https://registry.yarnpkg.com/has-symbols/-/has-symbols-1.1.0.tgz#fc9c6a783a084951d0b971fe1018de813707a338"
   integrity sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==
 
-hasown@^2.0.2:
+has-tostringtag@^1.0.2:
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/has-tostringtag/-/has-tostringtag-1.0.2.tgz#2cdc42d40bef2e5b4eeab7c01a73c54ce7ab5abc"
+  integrity sha512-NqADB8VjPFLM2V0VvHUewwwsw0ZWBaIdgo+ieHtK3hasLz4qeCRjYcqfB6AQrBggRKppKF8L52/VqdVsO47Dlw==
+  dependencies:
+    has-symbols "^1.0.3"
+
+hasown@^2.0.2, hasown@^2.0.4:
   version "2.0.4"
   resolved "https://registry.yarnpkg.com/hasown/-/hasown-2.0.4.tgz#8c62d8cb90beb2aad5d0a5b67581ad9854c3f003"
   integrity sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==
@@ -1672,6 +1798,16 @@ html-encoding-sniffer@^6.0.0:
   dependencies:
     "@exodus/bytes" "^1.6.0"
 
+htmlparser2@^10.1.0:
+  version "10.1.0"
+  resolved "https://registry.yarnpkg.com/htmlparser2/-/htmlparser2-10.1.0.tgz#fe3f2e12c73b6e462d4e10395db9c1119e4d6ae4"
+  integrity sha512-VTZkM9GWRAtEpveh7MSF6SjjrpNVNNVJfFup7xTY3UpFtm67foy9HDVXneLtFVt4pMz5kZtgNcvCniNFb1hlEQ==
+  dependencies:
+    domelementtype "^2.3.0"
+    domhandler "^5.0.3"
+    domutils "^3.2.2"
+    entities "^7.0.1"
+
 http-errors@^2.0.0, http-errors@^2.0.1, http-errors@~2.0.1:
   version "2.0.1"
   resolved "https://registry.yarnpkg.com/http-errors/-/http-errors-2.0.1.tgz#36d2f65bc909c8790018dd36fb4d93da6caae06b"
@@ -1682,6 +1818,13 @@ http-errors@^2.0.0, http-errors@^2.0.1, http-errors@~2.0.1:
     setprototypeof "~1.2.0"
     statuses "~2.0.2"
     toidentifier "~1.0.1"
+
+iconv-lite@0.6.3, iconv-lite@^0.6.3:
+  version "0.6.3"
+  resolved "https://registry.yarnpkg.com/iconv-lite/-/iconv-lite-0.6.3.tgz#a52f80bf38da1952eb5c681790719871a1a72501"
+  integrity sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==
+  dependencies:
+    safer-buffer ">= 2.1.2 < 3.0.0"
 
 iconv-lite@^0.7.3, iconv-lite@~0.7.0:
   version "0.7.3"
@@ -1905,19 +2048,19 @@ mime-db@^1.54.0:
   resolved "https://registry.yarnpkg.com/mime-db/-/mime-db-1.54.0.tgz#cddb3ee4f9c64530dff640236661d42cb6a314f5"
   integrity sha512-aU5EJuIN2WDemCcAp2vFBfp/m4EAhWJnUNSSw0ixs7/kXbd6Pg64EmwJkNdFhB8aWt1sH2CTXrLxo/iAGV3oPQ==
 
+mime-types@^2.1.35, mime-types@~2.1.34:
+  version "2.1.35"
+  resolved "https://registry.yarnpkg.com/mime-types/-/mime-types-2.1.35.tgz#381a871b62a734450660ae3deee44813f70d959a"
+  integrity sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==
+  dependencies:
+    mime-db "1.52.0"
+
 mime-types@^3.0.0, mime-types@^3.0.2:
   version "3.0.2"
   resolved "https://registry.yarnpkg.com/mime-types/-/mime-types-3.0.2.tgz#39002d4182575d5af036ffa118100f2524b2e2ab"
   integrity sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A==
   dependencies:
     mime-db "^1.54.0"
-
-mime-types@~2.1.34:
-  version "2.1.35"
-  resolved "https://registry.yarnpkg.com/mime-types/-/mime-types-2.1.35.tgz#381a871b62a734450660ae3deee44813f70d959a"
-  integrity sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==
-  dependencies:
-    mime-db "1.52.0"
 
 mimic-function@^5.0.0:
   version "5.0.1"
@@ -2042,6 +2185,28 @@ package-json-from-dist@^1.0.1:
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/package-json-from-dist/-/package-json-from-dist-1.0.1.tgz#4f1471a010827a86f94cfd9b0727e36d267de505"
   integrity sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==
+
+parse5-htmlparser2-tree-adapter@^7.1.0:
+  version "7.1.0"
+  resolved "https://registry.yarnpkg.com/parse5-htmlparser2-tree-adapter/-/parse5-htmlparser2-tree-adapter-7.1.0.tgz#b5a806548ed893a43e24ccb42fbb78069311e81b"
+  integrity sha512-ruw5xyKs6lrpo9x9rCZqZZnIUntICjQAd0Wsmp396Ul9lN/h+ifgVV1x1gZHi8euej6wTfpqX8j+BFQxF0NS/g==
+  dependencies:
+    domhandler "^5.0.3"
+    parse5 "^7.0.0"
+
+parse5-parser-stream@^7.1.2:
+  version "7.1.2"
+  resolved "https://registry.yarnpkg.com/parse5-parser-stream/-/parse5-parser-stream-7.1.2.tgz#d7c20eadc37968d272e2c02660fff92dd27e60e1"
+  integrity sha512-JyeQc9iwFLn5TbvvqACIF/VXG6abODeB3Fwmv/TGdLk2LfbWkaySGY72at4+Ty7EkPZj854u4CrICqNk2qIbow==
+  dependencies:
+    parse5 "^7.0.0"
+
+parse5@^7.0.0, parse5@^7.3.0:
+  version "7.3.0"
+  resolved "https://registry.yarnpkg.com/parse5/-/parse5-7.3.0.tgz#d7e224fa72399c7a175099f45fc2ad024b05ec05"
+  integrity sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==
+  dependencies:
+    entities "^6.0.0"
 
 parse5@^8.0.0:
   version "8.1.0"
@@ -2510,6 +2675,11 @@ undici@^6.27.0:
   resolved "https://registry.yarnpkg.com/undici/-/undici-6.29.1.tgz#a3317c5df0236e0633727d9a7bd4f7ed195d8575"
   integrity sha512-EvRlUt/QqAEvXdQeRMYUfwOQsfzpDztykrG2owGEE/rBOBoYv9uF39ZzsNDh4lTFHhTr2XOZjKkYgueD12ZmGA==
 
+undici@^7.19.0:
+  version "7.30.5"
+  resolved "https://registry.yarnpkg.com/undici/-/undici-7.30.5.tgz#5630498632aa706a0705e650f5cd704020a4b217"
+  integrity sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==
+
 undici@^7.24.5:
   version "7.30.2"
   resolved "https://registry.yarnpkg.com/undici/-/undici-7.30.2.tgz#26c6acb0ffe838f823511f8cb79a8d530652135e"
@@ -2560,6 +2730,18 @@ webidl-conversions@^8.0.1:
   version "8.0.1"
   resolved "https://registry.yarnpkg.com/webidl-conversions/-/webidl-conversions-8.0.1.tgz#0657e571fe6f06fcb15ca50ed1fdbcb495cd1686"
   integrity sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==
+
+whatwg-encoding@^3.1.1:
+  version "3.1.1"
+  resolved "https://registry.yarnpkg.com/whatwg-encoding/-/whatwg-encoding-3.1.1.tgz#d0f4ef769905d426e1688f3e34381a99b60b76e5"
+  integrity sha512-6qN4hJdMwfYBtE3YBTTHhoeuUrDBPZmbQaxWAqSALV/MeEnR5z1xd8UKud2RAkFoPkmB+hli1TZSnyi84xz1vQ==
+  dependencies:
+    iconv-lite "0.6.3"
+
+whatwg-mimetype@^4.0.0:
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/whatwg-mimetype/-/whatwg-mimetype-4.0.0.tgz#bc1bf94a985dc50388d54a9258ac405c3ca2fc0a"
+  integrity sha512-QaKxh0eNIi2mE9p2vEdzfagOKHCcj1pJ56EEHGQOVxp8r9/iszLUUV7v89x9O1p/T+NlTM5W7jW6+cz4Fq1YVg==
 
 whatwg-mimetype@^5.0.0:
   version "5.0.0"

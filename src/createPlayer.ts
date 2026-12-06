@@ -11,6 +11,7 @@ import { Colors } from "discord.js";
 import { QueueMetadata } from "./lib/types.ts";
 import { createMusicEmbed } from "./lib/embeds.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
+import { DeezerExtractor } from "discord-player-deezer";
 
 export const player = new DiscordPlayer({
     nodes: [
@@ -22,7 +23,13 @@ export const player = new DiscordPlayer({
     async send(guildId, payload) {
         client.guilds.cache.get(guildId)?.shard?.send(payload);
     },
-    plugins: [lrclibPlugin()]
+    plugins: [lrclibPlugin()],
+    crossfade: {
+        enabled: true,
+        curve: "adaptive",
+        durationMs: 5000,
+        prepareBeforeMs: 30_000
+    }
 });
 
 player.initialize(process.env['USER_ID']!).then(() => {
@@ -99,6 +106,12 @@ player.events.on("audioFiltersUpdate", (queue) => {
     emitAudioFilters(queue);
 });
 
+player.events.on("volumeChange", (queue) => {
+    io.to(`guild:${queue.guildId}`).emit("volumeUpdate", {
+        volume: queue.node.volume
+    });
+});
+
 
 function updateProgress(queue: GuildQueue, eventName: string) {
     const progress = queue.node.getTimestamp()!;
@@ -110,10 +123,22 @@ player.events.on("playerResume", (queue) => updateProgress(queue, "playerResume"
 
 client.on(Events.Raw, (payload) => player.receive(payload));
 
+if (process.env.DEEZER_ARL && process.env.DEEZER_MASTER) {
+    // Deezer is faster than the other two and help reduce the rate limit of YT
+    // prio Deezer to be executed first
+    player.extractors.register(DeezerExtractor, {
+        arl: process.env.DEEZER_ARL,
+        decryptionKey: process.env.DEEZER_MASTER,
+        priority: 2
+    });
+}
+// @ts-ignore
 player.extractors.register(SpotifyExtractor);
+// @ts-ignore
 player.extractors.register(YoutubeExtractor, {
     bridge: {
         from: "yt-music",
+        // @ts-ignore
         createQuery: (track) => `${track.title} by ${track.author}`
     }
 });

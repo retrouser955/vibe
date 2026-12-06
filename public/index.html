@@ -115,6 +115,13 @@
                         </svg>
                         <span id="filters-dot" class="filter-dot" hidden></span>
                     </button>
+                    <button id="volume-toggle" class="icon-button" type="button" title="Volume" aria-label="Volume" aria-expanded="false" aria-controls="volume-panel">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5 6.5 8.5H3.5v7h3L11 19V5Z"></path>
+                            <path d="M15 9.2a4 4 0 0 1 0 5.6"></path>
+                            <path d="M17.8 6.4a8 8 0 0 1 0 11.2"></path>
+                        </svg>
+                    </button>
                 </div>
                 <div class="progress-row">
                     <span id="elapsed" class="time">0:00</span>
@@ -149,6 +156,16 @@
             <p id="filters-hint" class="filters-hint">Play a track to enable filters.</p>
             <div id="filters-list" class="filters-list" role="group" aria-label="Audio filter presets"></div>
             <button id="filters-clear" class="filters-clear" type="button" hidden>Turn off all filters</button>
+        </section>
+
+        <!-- Playback volume panel -->
+        <section id="volume-panel" class="volume-panel" hidden aria-label="Playback volume">
+            <div class="volume-head">
+                <h2>Volume</h2>
+                <span id="volume-value" class="volume-value">100%</span>
+            </div>
+            <input id="volume-range" class="volume-range" type="range" min="0" max="200" step="5" value="100"
+                aria-label="Playback volume" disabled>
         </section>
 
         <!-- Queue panel -->

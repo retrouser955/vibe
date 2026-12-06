@@ -24,6 +24,8 @@ const ui = {
     filtersToggle: $("filters-toggle"), filtersDot: $("filters-dot"), filtersPanel: $("filters-panel"),
     filtersList: $("filters-list"), filtersHint: $("filters-hint"), filtersClear: $("filters-clear"),
     filtersClose: $("filters-close"),
+    volumeToggle: $("volume-toggle"), volumePanel: $("volume-panel"), volumeRange: $("volume-range"),
+    volumeValue: $("volume-value"),
     lyricsPanel: $("lyrics-panel"), lyricsBody: $("lyrics-body"),
     lyricsProvider: $("lyrics-provider"), stage: $("stage"), favicon: $("favicon"),
     toast: $("toast")
@@ -33,6 +35,7 @@ const state = {
     current: null, totalMs: 0, elapsedBase: 0, anchor: 0, paused: false, timer: null,
     searchSeq: 0, searchTimer: null, queueSeq: 0, queueRefresh: null, toastTimer: null,
     filters: new Set(), filtersAvailable: [], filtersLoaded: false, filtersBusy: false,
+    volume: 100, volumeTimer: null,
     lyrics: { status: "idle", plain: "", lines: [], provider: "" },
     lyricsSeq: 0, lyricsActive: -1, guildIconURL: null,
     expired: false, socket: null
@@ -267,9 +270,18 @@ function setQueueOpen(open) {
     ui.queuePanel.setAttribute("aria-hidden", String(!open));
     ui.queueToggle.setAttribute("aria-expanded", String(open));
     if (open) {
-        setFiltersOpen(false);
+        closePanels("queue");
         refreshQueue();
     }
+}
+
+/* --------------------------------------------------------- shared panels */
+
+// Only one of the floating panels may stay open at a time.
+function closePanels(except) {
+    if (except !== "queue") setQueueOpen(false);
+    if (except !== "filters") setFiltersOpen(false);
+    if (except !== "volume") setVolumeOpen(false);
 }
 
 /* ----------------------------------------------------------------- filters */
@@ -320,7 +332,7 @@ function setFiltersOpen(open) {
     ui.filtersPanel.hidden = !open;
     ui.filtersToggle.setAttribute("aria-expanded", String(open));
     if (open) {
-        setQueueOpen(false);
+        closePanels("filters");
         void loadFilters();
     }
 }
@@ -366,6 +378,68 @@ function toggleFilter(name) {
 
 function clearFilters() {
     return sendFilters(FILTERS_OFF, "Turned off all audio filters.");
+}
+
+/* ----------------------------------------------------------------- volume */
+
+const MIN_VOLUME = 0;
+const MAX_VOLUME = 200;
+
+function clampVolume(value) {
+    const volume = Math.round(Number(value));
+    if (!Number.isFinite(volume)) return null;
+    return Math.min(MAX_VOLUME, Math.max(MIN_VOLUME, volume));
+}
+
+function renderVolume() {
+    ui.volumeRange.value = String(state.volume);
+    ui.volumeValue.textContent = `${state.volume}%`;
+    ui.volumeRange.disabled = state.current === null;
+    ui.volumeToggle.title = `Volume: ${state.volume}%`;
+}
+
+function applyVolume(value) {
+    const volume = clampVolume(value);
+    if (volume === null) return;
+    state.volume = volume;
+    renderVolume();
+}
+
+function setVolumeOpen(open) {
+    ui.volumePanel.hidden = !open;
+    ui.volumeToggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+        closePanels("volume");
+        void loadVolume();
+    }
+}
+
+async function loadVolume() {
+    try {
+        const data = await api("/api/queue/volume");
+        if (data && data.volume !== undefined) applyVolume(data.volume);
+    } catch (error) {
+        if (error.status !== 401) toast("Could not load the playback volume.");
+    }
+}
+
+async function sendVolume(volume) {
+    try {
+        const result = await api("/api/queue/volume", {
+            method: "POST",
+            body: JSON.stringify({ volume })
+        });
+        if (result) applyVolume(result.volume);
+    } catch (error) {
+        if (error.status === 404) toast("The bot isn't in a voice channel right now.");
+        else if (error.status === 409) toast("There is no track to change the volume for.");
+        else if (error.status !== 401) toast("Could not change the volume.");
+    }
+}
+
+function scheduleVolumeSend() {
+    clearTimeout(state.volumeTimer);
+    state.volumeTimer = setTimeout(() => void sendVolume(state.volume), 250);
 }
 
 /* ------------------------------------------------------------------ lyrics */
@@ -570,6 +644,7 @@ function setTrack(track, startMs = 0, totalMs = 0) {
     renderPlayPause();
     setPlaying(true);
     renderFilters();
+    renderVolume();
     resetLyrics();
     void loadLyrics();
     startTicking();
@@ -589,6 +664,7 @@ function setIdle() {
     setFavicon(null);
     setPlaying(false);
     applyFilters([]);
+    renderVolume();
     resetLyrics();
     updateProgress(0);
 }
@@ -630,6 +706,9 @@ function connectSocket() {
         if (names) applyFilters(names);
         else void loadFilters();
     });
+    socket.on("volumeUpdate", (payload) => {
+        if (payload && payload.volume !== undefined) applyVolume(payload.volume);
+    });
     socket.on("lyricsUpdate", (payload) => {
         if (state.lyrics.lines.length === 0) return;
         const text = payload && typeof payload.line === "string" ? payload.line : "";
@@ -663,10 +742,15 @@ document.addEventListener("click", (event) => {
         && !ui.filtersToggle.contains(event.target)) {
         setFiltersOpen(false);
     }
+    if (!ui.volumePanel.hidden
+        && !ui.volumePanel.contains(event.target)
+        && !ui.volumeToggle.contains(event.target)) {
+        setVolumeOpen(false);
+    }
 });
 
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") { hideResults(); setQueueOpen(false); setFiltersOpen(false); }
+    if (event.key === "Escape") { hideResults(); setQueueOpen(false); setFiltersOpen(false); setVolumeOpen(false); }
 });
 
 ui.queueToggle.addEventListener("click", () => setQueueOpen(!ui.queuePanel.classList.contains("open")));
@@ -675,6 +759,16 @@ ui.queueClose.addEventListener("click", () => setQueueOpen(false));
 ui.filtersToggle.addEventListener("click", () => setFiltersOpen(ui.filtersPanel.hidden));
 ui.filtersClose.addEventListener("click", () => setFiltersOpen(false));
 ui.filtersClear.addEventListener("click", () => void clearFilters());
+
+ui.volumeToggle.addEventListener("click", () => setVolumeOpen(ui.volumePanel.hidden));
+ui.volumeRange.addEventListener("input", () => {
+    applyVolume(ui.volumeRange.value);
+    scheduleVolumeSend();
+});
+ui.volumeRange.addEventListener("change", () => {
+    clearTimeout(state.volumeTimer);
+    void sendVolume(state.volume);
+});
 
 async function runQueueCommand(path, notFound, failed) {
     try {
@@ -725,5 +819,5 @@ if (!token) {
     setIdle();
     renderQueue([], 0);
     connectSocket();
-    void Promise.allSettled([loadMeta(), loadCurrent(), refreshQueue(), loadFilters()]);
+    void Promise.allSettled([loadMeta(), loadCurrent(), refreshQueue(), loadFilters(), loadVolume()]);
 }
