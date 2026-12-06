@@ -1389,10 +1389,10 @@ discord-api-types@^0.38.1, discord-api-types@^0.38.33, discord-api-types@^0.38.5
   resolved "https://registry.yarnpkg.com/discord-api-types/-/discord-api-types-0.38.57.tgz#f9ab83136401e284079462ac0c6b5c6509efeb6e"
   integrity sha512-R1CTSSt4RshqCq23j2Xq2ZscvzB4LzG9OB1CYQdKUGdw8Ti/oF/72EEtK2mNpagG/Vj9NcBT7dw9lKLf+Dacfg==
 
-discord-player-deezer@^3.0.0-dev.0:
-  version "3.0.0-dev.0"
-  resolved "https://registry.yarnpkg.com/discord-player-deezer/-/discord-player-deezer-3.0.0-dev.0.tgz#94bee7111040fe35ebfccc1edcf98daacb80374c"
-  integrity sha512-u5va6JGxQcccKGIdunZ9dvk5WARkybgOkKAK0wwuCDG7s1fpgLa/16W5wQW13r12rGcMsfXkQrZIAPWPYFOF+A==
+discord-player-deezer@^3.0.0:
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/discord-player-deezer/-/discord-player-deezer-3.0.0.tgz#7f9795b12617f8e6c2a87064becc06f705c075aa"
+  integrity sha512-VYXqFWzU0PiJrLJNBha9j+1bNPBTr2QLFx01s8DhIq7xpjM2Quxs/pspMS+xmGFU4fAa0amlOHv+TUR8Qh7r8w==
   dependencies:
     "@mithron/deezer-music-metadata" "^1.0.3"
     blowfish-node "^1.1.4"
