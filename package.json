@@ -6,9 +6,14 @@
 	"type": "module",
 	"main": "dist/index.js",
 	"scripts": {
+		"vendor:sdk": "node scripts/vendor-sdk.mjs",
+		"predev": "node scripts/vendor-sdk.mjs",
 		"dev": "commandkit dev",
+		"prebuild": "node scripts/vendor-sdk.mjs",
 		"build": "commandkit build",
+		"prestart": "node scripts/vendor-sdk.mjs",
 		"start": "commandkit start",
+		"postinstall": "node scripts/vendor-sdk.mjs",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
 		"lint": "oxlint",
@@ -16,6 +21,8 @@
 	},
 	"dependencies": {
 		"@discord-player/plugin-host": "^8.0.0-dev.15",
+		"@discord/embedded-app-sdk": "^2.5.0",
+		"@napi-rs/canvas": "1.1.0",
 		"@remedia/node": "^0.5.0",
 		"bgutils-js": "^4.0.3",
 		"commandkit": "^1.2.6",

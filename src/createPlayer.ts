@@ -2,7 +2,7 @@ import { DiscordPlayer, GuildQueueEventsMap, serialize, Track } from "discord-pl
 import { lrclibPlugin } from "@discord-player/plugin-host";
 import client from "./app.js";
 import { YoutubeExtractor } from "discord-player-youtubei";
-import { Events } from "discord.js";
+import { AttachmentBuilder, EmbedBuilder, Events } from "discord.js";
 import { Logger } from "commandkit";
 import { SpotifyExtractor } from "discord-player-spotify";
 import { GuildQueue } from "discord-player";
@@ -10,6 +10,7 @@ import { io } from "@/server/socket.ts";
 import { Colors } from "discord.js";
 import { QueueMetadata } from "./lib/types.ts";
 import { createMusicEmbed } from "./lib/embeds.ts";
+import { buildNowPlayingImage } from "./lib/nowPlayingImage.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
 import { DeezerExtractor } from "discord-player-deezer";
 import { getVideoAnimatedThumbnail } from "./lib/utils.ts";
@@ -55,9 +56,32 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 	const embed = createMusicEmbed(track, undefined, undefined, true);
 	if (animatedThumbnail) embed.setImage(animatedThumbnail);
 
-	queue.metadata.channel.send({
-		embeds: [embed],
-	});
+	queue.metadata.channel.send({ embeds: [embed] }).then(
+		(message) => {
+			if (!animatedThumbnail) return;
+			
+			void buildNowPlayingImage(track, animatedThumbnail)
+				.then(async (image) => {
+					if (!image) return;
+					if (queue.currentTrack?.id !== track.id) return;
+
+					await message.edit({
+						embeds: [
+							new EmbedBuilder()
+								.setColor(Colors.Blue)
+								.setImage(`attachment://${image.name}`),
+						],
+						files: [new AttachmentBuilder(image.buffer, { name: image.name })],
+					});
+				})
+				.catch((error: unknown) => {
+					Logger.warn(`Could not build the now-playing card: ${error}`);
+				});
+		},
+		(error: unknown) => {
+			Logger.error(`Could not send the now-playing embed: ${error}`);
+		},
+	);
 
 	const lyrics = (await player.lyrics.search(track)).at(0);
 	if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
@@ -97,27 +121,45 @@ const emitAudioTrackUpdate = (eventName: string, queue: GuildQueue, track: Track
 	);
 });
 
-player.events.on("emptyQueue", async (queue) => {
-	activeLyricsRequests.delete(queue.guildId);
-	activeLyricsSubscriptions.get(queue.guildId)?.();
-	activeLyricsSubscriptions.delete(queue.guildId);
+function clearQueueState(guildId: string) {
+	activeLyricsRequests.delete(guildId);
+	activeLyricsSubscriptions.get(guildId)?.();
+	activeLyricsSubscriptions.delete(guildId);
 
+	const room = io.to(`guild:${guildId}`);
+	// `queueDelete` is the general reset. `emptyQueue` is still emitted so
+	// dashboards loaded before this event existed keep clearing themselves.
+	room.emit("emptyQueue");
+	room.emit("queueDelete");
+}
+
+player.events.on("emptyQueue", (queue) => {
 	const guild = client.guilds.cache.get(queue.guildId);
+	const channel = (queue.metadata as QueueMetadata | undefined)?.channel;
 
-	(queue.metadata as QueueMetadata).channel.send({
-		embeds: [
-			{
-				title: "Queue has finished!",
-				description: `The queue in ${guild ? `**${guild.name}**` : "the current guild"} has finished! Disconnecting...`,
-				color: Colors.Blue,
-			},
-		],
-	});
+	channel
+		?.send({
+			embeds: [
+				{
+					title: "Queue has finished!",
+					description: `The queue in ${guild ? `**${guild.name}**` : "the current guild"} has finished! Disconnecting...`,
+					color: Colors.Blue,
+				},
+			],
+		})
+		.catch((error: unknown) => Logger.error(`Could not send the empty queue embed: ${error}`));
 
-	await player.deleteQueue(queue.guildId);
-
-	io.to(`guild:${queue.guildId}`).emit("emptyQueue");
+	// Do not await the teardown: destroy() needs the playback-transition lock
+	// that this event is emitted under, so awaiting it here can stall forever.
+	void player
+		.deleteQueue(queue.guildId)
+		.catch((error: unknown) => Logger.error(`Could not delete the empty queue: ${error}`));
 });
+
+// Every teardown path ends here: natural finish (through emptyQueue), /stop, and
+// the dashboard stop route. destroy() emits queueDelete from its finally block,
+// so the dashboard is reset even when the session teardown throws.
+player.events.on("queueDelete", (queue) => clearQueueState(queue.guildId));
 
 player.events.on("audioFiltersUpdate", (queue) => {
 	emitAudioFilters(queue);

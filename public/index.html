@@ -403,10 +403,10 @@
 						<circle cx="16" cy="16" r="3"></circle>
 					</svg>
 				</div>
-				<h1>Open this page using the /web command in Discord</h1>
-				<p>
-					The dashboard link contains a private session token. Run <code>/web</code> in
-					your server to get a fresh link.
+				<h1 id="notice-title">Open the player from Discord</h1>
+				<p id="notice-detail">
+					Run <code>/activity</code> to open the player inside Discord, or
+					<code>/web</code> for a private dashboard link in your browser.
 				</p>
 			</div>
 		</div>
@@ -427,15 +427,15 @@
 						<path d="M12 7v6M12 16.5v.5"></path>
 					</svg>
 				</div>
-				<h1>Session expired. Run /web again.</h1>
+				<h1>Session expired.</h1>
 				<p>
-					Dashboard sessions last three hours. Generate a new link with
-					<code>/web</code> to keep listening.
+					Sessions last three hours. Relaunch with <code>/activity</code> or run
+					<code>/web</code> for a fresh link.
 				</p>
 			</div>
 		</div>
 
 		<script src="/socket.io/socket.io.js"></script>
-		<script src="./client.js"></script>
+		<script type="module" src="./client.js"></script>
 	</body>
 </html>

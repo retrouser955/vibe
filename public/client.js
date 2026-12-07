@@ -2,7 +2,11 @@
 
 // The token stays in memory only. Strip it from the address bar immediately.
 const pageUrl = new URL(location.href);
-const token = pageUrl.searchParams.get("session");
+// Discord appends `frame_id` (plus the launch and instance ids) to every
+// Activity iframe URL, which is how the dashboard tells an Activity apart from
+// the standalone /web page.
+const isActivity = pageUrl.searchParams.has("frame_id");
+let token = pageUrl.searchParams.get("session");
 if (token) {
 	pageUrl.searchParams.delete("session");
 	history.replaceState(null, "", pageUrl.pathname + pageUrl.search + pageUrl.hash);
@@ -12,6 +16,8 @@ const $ = (id) => document.getElementById(id);
 const ui = {
 	app: $("app"),
 	noToken: $("no-token"),
+	noticeTitle: $("notice-title"),
+	noticeDetail: $("notice-detail"),
 	expired: $("expired"),
 	searchBox: $("search-box"),
 	search: $("search-input"),
@@ -91,11 +97,21 @@ const state = {
 
 const httpError = (status) => Object.assign(new Error(`HTTP ${status}`), { status });
 
-async function api(path, options = {}) {
+async function api(path, options = {}, retry = true) {
 	const headers = { Authorization: `Bearer ${token}` };
 	if (options.body !== undefined) headers["Content-Type"] = "application/json";
 	const response = await fetch(path, { ...options, headers });
 	if (response.status === 401) {
+		// Activity sessions expire after three hours. Renew silently once before
+		// falling back to the out-of-Discord "expired" notice.
+		if (retry && isActivity) {
+			try {
+				await refreshActivitySession();
+				return api(path, options, false);
+			} catch {
+				// Fall through to the expired state.
+			}
+		}
 		expireSession();
 		throw httpError(401);
 	}
@@ -112,6 +128,138 @@ function expireSession() {
 	ui.app.hidden = true;
 	ui.noToken.hidden = true;
 	ui.expired.hidden = false;
+}
+
+/* ---------------------------------------------------------------- activity */
+
+// Discord's own CDN is already allow-listed by the Activity CSP. Every other
+// thumbnail is relayed by GET /api/thumbnail so the Activity loads it from its
+// own origin instead of an unmapped third-party host.
+const DISCORD_CDN = /(^|\.)discordapp\.(com|net)$/;
+
+function mediaUrl(source) {
+	if (!isActivity || typeof source !== "string" || !source) return source;
+
+	try {
+		const url = new URL(source);
+		if (url.protocol !== "https:" && url.protocol !== "http:") return source;
+		if (DISCORD_CDN.test(url.hostname)) return source;
+		return `/api/thumbnail?url=${encodeURIComponent(url.href)}`;
+	} catch {
+		return source;
+	}
+}
+
+function showNotice(title, detail) {
+	ui.noToken.hidden = false;
+	if (title === undefined) return;
+	ui.noticeTitle.textContent = title;
+	ui.noticeDetail.textContent = detail;
+}
+
+// The Embedded App SDK never rejects `ready()`: a rejected handshake only emits
+// a CLOSE frame, which the SDK parses and discards. Without a timeout a failed
+// handshake leaves the iframe unrendered forever.
+function withTimeout(promise, ms, message) {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(() => reject(new Error(message)), ms);
+		promise.then(
+			(value) => {
+				clearTimeout(timer);
+				resolve(value);
+			},
+			(error) => {
+				clearTimeout(timer);
+				reject(error);
+			},
+		);
+	});
+}
+
+let discordSdk = null;
+let sessionRefresh = null;
+
+// Mirrors the /web flow, but the token is minted by POST /api/token after the
+// Embedded App SDK proves which guild the viewer is launching from.
+async function bootstrapActivity() {
+	const { DiscordSDK } = await import("./vendor/embedded-app-sdk/index.mjs");
+	const { clientId } = await withTimeout(
+		fetch("/api/config").then((response) => response.json()),
+		10_000,
+		"The activity server did not answer /api/config.",
+	);
+
+	if (typeof clientId !== "string" || !/^\d{17,20}$/.test(clientId)) {
+		throw new Error(
+			"DISCORD_CLIENT_ID is not an application id. Copy the Application ID from the Developer Portal, not the client secret.",
+		);
+	}
+
+	console.info("[activity] booting with client id", clientId);
+
+	discordSdk ??= new DiscordSDK(clientId);
+	await withTimeout(
+		discordSdk.ready(),
+		12_000,
+		"Discord did not complete the activity handshake. Check that DiscordClientId matches the application, and that the activity was launched inside Discord.",
+	);
+
+	if (!discordSdk.guildId) throw new Error("The activity must be launched in a server.");
+
+	const authorized = await withTimeout(
+		discordSdk.commands.authorize({
+			client_id: clientId,
+			response_type: "code",
+			state: "",
+			prompt: "none",
+			scope: ["identify", "guilds"],
+		}),
+		15_000,
+		"Discord did not return an authorization code. Check the OAuth2 redirect URI in the Developer Portal.",
+	);
+
+	const response = await withTimeout(
+		fetch("/api/token", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ code: authorized.code, guildId: discordSdk.guildId }),
+		}),
+		10_000,
+		"The activity server did not answer /api/token.",
+	);
+
+	if (!response.ok) {
+		const detail = await response.json().catch(() => null);
+		throw new Error(
+			`Token exchange failed (${response.status})${detail?.message ? `: ${detail.message}` : ""}`,
+		);
+	}
+
+	const session = await response.json();
+	await discordSdk.commands.authenticate({ access_token: session.access_token });
+	token = session.token;
+	return token;
+}
+
+function refreshActivitySession() {
+	if (!isActivity) return Promise.reject(new Error("Not inside Discord."));
+
+	if (!sessionRefresh) {
+		sessionRefresh = bootstrapActivity()
+			.then(() => {
+				state.expired = false;
+				ui.expired.hidden = true;
+				ui.noToken.hidden = true;
+				ui.app.hidden = false;
+				if (state.socket) state.socket.disconnect();
+				connectSocket();
+			})
+			.finally(() => {
+				sessionRefresh = null;
+			});
+	}
+
+	return sessionRefresh;
 }
 
 /* ----------------------------------------------------------------- helpers */
@@ -151,7 +299,7 @@ function setImage(image, fallback, source) {
 		fallback.hidden = false;
 	};
 	const valid = typeof source === "string" && source;
-	if (valid) image.src = source;
+	if (valid) image.src = mediaUrl(source);
 	else image.removeAttribute("src");
 	image.hidden = !valid;
 	fallback.hidden = Boolean(valid);
@@ -165,7 +313,7 @@ let faviconSeq = 0;
 
 function applyFavicon(href) {
 	faviconHref = href;
-	if (ui.favicon) ui.favicon.href = href;
+	if (ui.favicon) ui.favicon.href = mediaUrl(href);
 }
 
 // Prefer the playing track's thumbnail, then the guild icon, then the bundled icon.
@@ -183,7 +331,7 @@ function setFavicon(source) {
 			if (sequence === faviconSeq) applyFavicon(candidates[index]);
 		};
 		image.onerror = () => attempt(index + 1);
-		image.src = candidates[index];
+		image.src = mediaUrl(candidates[index]);
 	};
 	attempt(0);
 }
@@ -194,7 +342,7 @@ function thumb(source, className) {
 	image.alt = "";
 	image.loading = "lazy";
 	if (typeof source === "string" && source) {
-		image.src = source;
+		image.src = mediaUrl(source);
 		image.addEventListener("error", () => {
 			image.remove();
 			box.classList.add("thumb-empty");
@@ -792,14 +940,18 @@ function connectSocket() {
 	if (typeof io !== "function") return;
 	const socket = io({ auth: { token } });
 	state.socket = socket;
+	const resetQueue = () => {
+		setIdle();
+		renderQueue([], 0);
+	};
 	socket.on("playerStart", (track) => {
 		setTrack(track);
 		scheduleQueueRefresh();
 	});
-	socket.on("emptyQueue", () => {
-		setIdle();
-		renderQueue([], 0);
-	});
+	// `queueDelete` covers /stop and any teardown; `emptyQueue` covers the
+	// natural end of the queue.
+	socket.on("emptyQueue", resetQueue);
+	socket.on("queueDelete", resetQueue);
 	socket.on("playerPause", (payload) => applyPlayback(payload, true));
 	socket.on("playerResume", (payload) => applyPlayback(payload, false));
 	socket.on("audioFiltersUpdate", (payload) => {
@@ -940,9 +1092,26 @@ ui.stop.addEventListener("click", async () => {
 	toast("Playback stopped.");
 });
 
-if (!token) {
-	ui.noToken.hidden = false;
-} else {
+async function boot() {
+	if (isActivity) {
+		showNotice("Connecting to Discord…", "Waiting for the activity handshake.");
+
+		try {
+			await bootstrapActivity();
+		} catch (error) {
+			console.error(error);
+			showNotice("Could not start the activity", error?.message ?? String(error));
+			return;
+		}
+
+		ui.noToken.hidden = true;
+	}
+
+	if (!token) {
+		showNotice();
+		return;
+	}
+
 	ui.app.hidden = false;
 	setIdle();
 	renderQueue([], 0);
@@ -955,3 +1124,5 @@ if (!token) {
 		loadVolume(),
 	]);
 }
+
+void boot();

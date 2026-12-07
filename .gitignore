@@ -34,3 +34,9 @@ lerna-debug.log*
 # other
 **/*.DS_Store
 .temp-example
+
+# local now-playing card renders (see scripts/render-preview.ts)
+preview
+
+# generated browser SDK (see scripts/vendor-sdk.mjs)
+public/vendor
