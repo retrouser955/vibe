@@ -120,14 +120,14 @@ Use the same token for HTTP and Socket.IO. Do not log or expose dashboard URLs o
 
 `playerStart` posts the usual embed first, then replaces it with a generated image once that finishes rendering, so the channel is never waiting on pixels:
 
-1. `getVideoAnimatedThumbnail()` resolves YouTube's animated preview (`.webp`).
+1. `getVideoAnimatedThumbnail()` resolves YouTube's animated preview (`.webp`). It matches by video id when the track came from YouTube (`getYouTubeVideoId`), otherwise `pickBestVideo()` scores the search results — channel name, verified badge, "official video/audio" wording, title overlap, and duration — and rejects anything with noise keywords such as reaction, cover, remix, or unofficial. A wrong background is worse than none, so a zero score means no animated preview.
 2. `src/lib/nowPlayingCard.ts` draws the card — rounded panel, cropped thumbnail, title, duration, artist, requester avatar — with `@napi-rs/canvas`. With a `background` it also blurs and darkens that frame for the static fallback; without one it leaves the frame transparent.
 3. `src/lib/nowPlayingImage.ts` overlays that single card over the animation in one streaming ffmpeg pass (`gblur`, `eq`, `vignette`, `overlay`) and encodes `libwebp_anim`, then the message is edited to show the image through a blue embed (`attachment://`) instead of the placeholder embed.
 
 Rules worth keeping:
 
 - Never composite frames in JavaScript. Decode, overlay, and encode stay inside ffmpeg; only the static card is drawn in Node.
-- ffmpeg 7.0 or newer is required, because earlier builds cannot decode animated WebP. When ffmpeg is missing or the encode fails, the module falls back to a static PNG framed on a still of the animation.
+- ffmpeg 9 is required. It must decode animated WebP, and it must advance output timestamps for the looped card input so `-t` terminates the graph; older releases (including the 7.1 package in Debian 13) never finish and the encoder grows until it runs out of memory. When ffmpeg is missing or the encode fails, the module falls back to a static PNG framed on a still of the animation.
 - The fonts come from `assets/fonts` (Inter, OFL, committed). `commandkit build` does not copy assets, so the path is resolved from `process.cwd()`, not from the bundle. Registering each face under its own family avoids relying on weight descriptors, which this canvas version ignores.
 - Requester lookups tolerate `track.requestedBy` being a `User`, a user id, or a plain object, and fall back to a placeholder avatar.
 - Finished animations are cached by track id plus requester, and the edit is skipped when `queue.currentTrack` moved on, so a `/skip` never paints the wrong track.
@@ -149,7 +149,7 @@ Environment variables are documented in `.env.example`:
 | `DISCORD_CLIENT_SECRET` | Activity OAuth2 client secret, used only by `POST /api/token`; never expose it to the browser   |
 | `DISCORD_REDIRECT_URI`  | Redirect sent during the token exchange; must match the app's first OAuth2 redirect             |
 | `ACTIVITY_ENTRY_POINT`  | Set to `false` to stop registering the "launch" entry point command when Activities are off     |
-| `FFMPEG_PATH`           | ffmpeg binary used for the now-playing card; defaults to `ffmpeg` on `PATH` (7.0+ required)     |
+| `FFMPEG_PATH`           | ffmpeg binary used for the now-playing card; defaults to `ffmpeg` on `PATH` (9 required)        |
 | `NOW_PLAYING_FONT_DIR`  | Directory holding the bundled Inter faces; defaults to `./assets/fonts`                         |
 
 Never commit `.env` or real credentials. The bot does not require Administrator permission. Audio runtime requirements should follow the installed Discord Player/extractor versions.

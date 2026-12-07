@@ -160,7 +160,6 @@ export async function encodeAnimatedWebp(source: Buffer, cardPng: Buffer): Promi
 		await writeFile(sourcePath, source);
 		await writeFile(cardPath, cardPng);
 
-		// uh
 		await execFileAsync(
 			FFMPEG,
 			[

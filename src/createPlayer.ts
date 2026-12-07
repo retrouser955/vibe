@@ -13,7 +13,7 @@ import { createMusicEmbed } from "./lib/embeds.ts";
 import { buildNowPlayingImage } from "./lib/nowPlayingImage.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
 import { DeezerExtractor } from "discord-player-deezer";
-import { getVideoAnimatedThumbnail } from "./lib/utils.ts";
+import { getVideoAnimatedThumbnail, getYouTubeVideoId } from "./lib/utils.ts";
 
 export const player = new DiscordPlayer({
 	nodes: [
@@ -48,9 +48,13 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 
 	io.to(`guild:${queue.guildId}`).emit("playerStart", serialize(track));
 
-	const animatedThumbnail = await getVideoAnimatedThumbnail(
-		`${track.title} by ${track.author}`,
-	).catch(() => undefined);
+	const animatedThumbnail = await getVideoAnimatedThumbnail({
+		title: track.title,
+		author: track.author,
+		videoId: getYouTubeVideoId(track),
+		durationMS: track.durationMS,
+		live: track.live,
+	}).catch(() => undefined);
 	if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
 
 	const embed = createMusicEmbed(track, undefined, undefined, true);
@@ -59,7 +63,7 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 	queue.metadata.channel.send({ embeds: [embed] }).then(
 		(message) => {
 			if (!animatedThumbnail) return;
-			
+
 			void buildNowPlayingImage(track, animatedThumbnail)
 				.then(async (image) => {
 					if (!image) return;

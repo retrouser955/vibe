@@ -31,6 +31,7 @@ You can use [this link](https://discord.com/oauth2/authorize?client_id=899265546
 - Node.js compatible with the installed dependencies and Yarn.
 - A Discord application and bot invited to a server.
 - The audio dependencies/runtime required by Discord Player, including its supported FFmpeg setup.
+- **FFmpeg 9** for the now-playing card, which is encoded to an animated WebP. It must decode animated WebP _and_ advance output timestamps for a looped still image; older releases (including the 7.1 package in Debian 13) never finish that encode and run out of memory. If your FFmpeg 9 comes from a non-system install such as micromamba or conda, set `FFMPEG_PATH` to its absolute path, because it will not be on the service `PATH`.
 - For the Activity: Activities enabled on the application, a public HTTPS origin, and the `identify`/`guilds` OAuth2 scopes.
 
 The bot requests the `Guilds` and `GuildVoiceStates` intents. Grant only the permissions it needs: application command use, voice connect/speak, and sending messages and embeds. Administrator permission is not required.
@@ -79,6 +80,8 @@ Keep `.env`, bot credentials, JWT secrets, and generated links private. The link
 | `DISCORD_CLIENT_SECRET` | Activity | OAuth2 client secret, used only server-side by `POST /api/token`.                          |
 | `DISCORD_REDIRECT_URI`  | Activity | Redirect echoed during the token exchange; must match the app's first OAuth2 redirect.     |
 | `ACTIVITY_ENTRY_POINT`  | No       | Set to `false` to skip the "launch" entry point command. Defaults to enabled.              |
+| `FFMPEG_PATH`           | No       | Absolute path to the FFmpeg 9 binary used by the now-playing card. Defaults to `ffmpeg`.   |
+| `NOW_PLAYING_FONT_DIR`  | No       | Directory holding the bundled Inter faces. Defaults to `./assets/fonts`.                   |
 
 The example values (`BASE_URL=http://localhost`, `PORT=3000`) produce `http://localhost:3000` in development. In production, set `BASE_URL` to the externally reachable origin, normally using HTTPS, and proxy HTTP and WebSocket traffic to `PORT`.
 
