@@ -1,10 +1,14 @@
-import client from "@/app.ts";
-import type { GuildQueue, Track, TrackRequester } from "discord-player";
+import type { GuildQueue, Track } from "discord-player";
 import { Colors, EmbedBuilder, User } from "discord.js";
 
 const FF_FILTER_CLEAR = "🎧 Cleared all audio playback filters.";
 
-export function createMusicEmbed(track: Track, queue?: GuildQueue, titleOverride?: string, includeUser = false) {
+export function createMusicEmbed(
+	track: Track,
+	queue?: GuildQueue,
+	titleOverride?: string,
+	includeUser = false,
+) {
 	const duration = `Duration: \`${track.duration}\``;
 	const author = `Artist: **${track.author}**`;
 	const description = `**[${track.title}](${track.url})**\n${duration}\n${author}`;
@@ -22,7 +26,7 @@ export function createMusicEmbed(track: Track, queue?: GuildQueue, titleOverride
 	} else if (track.requestedBy instanceof User && includeUser) {
 		embed.setFooter({
 			text: `Requested by ${track.requestedBy.username}`,
-			iconURL: track.requestedBy.displayAvatarURL()
+			iconURL: track.requestedBy.displayAvatarURL(),
 		});
 	}
 
