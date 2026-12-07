@@ -4,6 +4,7 @@ import { player } from "../../createPlayer.ts";
 import { QueueMetadata } from "@/lib/types.ts";
 import { createMusicEmbed } from "@/lib/embeds.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
+import { TrackRequester } from "discord-player";
 
 $: SlashCommand("Play a track depending on given name");
 export default async function play({ interaction }: ChatInputCommandContext) {
@@ -20,7 +21,8 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 	await interaction.reply(`🔃 | Searching for track \`${query}\``);
 
 	const searchResult = await player.search(query, {
-		requestedBy: interaction.user.id,
+		// safe. discord-player just assigns it anyways
+		requestedBy: interaction.user as unknown as TrackRequester,
 	});
 
 	const pl = searchResult.playlist;

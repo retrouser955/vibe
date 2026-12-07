@@ -12,6 +12,7 @@ import { QueueMetadata } from "./lib/types.ts";
 import { createMusicEmbed } from "./lib/embeds.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
 import { DeezerExtractor } from "discord-player-deezer";
+import { getVideoAnimatedThumbnail } from "./lib/utils.ts";
 
 export const player = new DiscordPlayer({
 	nodes: [
@@ -44,11 +45,19 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 	const requestToken = {};
 	activeLyricsRequests.set(queue.guildId, requestToken);
 
-	queue.metadata.channel.send({
-		embeds: [createMusicEmbed(track)],
-	});
-
 	io.to(`guild:${queue.guildId}`).emit("playerStart", serialize(track));
+
+	const animatedThumbnail = await getVideoAnimatedThumbnail(
+		`${track.title} by ${track.author}`,
+	).catch(() => undefined);
+	if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
+
+	const embed = createMusicEmbed(track, undefined, undefined, true);
+	if (animatedThumbnail) embed.setImage(animatedThumbnail);
+
+	queue.metadata.channel.send({
+		embeds: [embed],
+	});
 
 	const lyrics = (await player.lyrics.search(track)).at(0);
 	if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
