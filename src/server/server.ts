@@ -10,38 +10,38 @@ import { Logger } from "commandkit";
 let httpServer: ReturnType<typeof createServer> | undefined;
 
 io.use((socket, next) => {
-    const token = socket.handshake.auth?.token;
-    const claims = typeof token === "string" ? decodeJWT(token) : null;
+	const token = socket.handshake.auth?.token;
+	const claims = typeof token === "string" ? decodeJWT(token) : null;
 
-    if (!claims) return next(new Error("Unauthorized"));
+	if (!claims) return next(new Error("Unauthorized"));
 
-    socket.data.guild = claims.guild;
-    next();
+	socket.data.guild = claims.guild;
+	next();
 });
 
 io.on("connection", (socket) => {
-    socket.join(`guild:${socket.data.guild}`)
+	socket.join(`guild:${socket.data.guild}`);
 });
 
 export function startServer() {
-    if(httpServer) return httpServer;
+	if (httpServer) return httpServer;
 
-    const app = express();
-    app.use(express.json());
-    app.use("/api", api);
+	const app = express();
+	app.use(express.json());
+	app.use("/api", api);
 
-    // Serve the plain HTML dashboard after the API. The /web command links to
-    // /dashboard?session=<jwt>, so both mounts are needed for the app and assets.
-    const publicDir = join(process.cwd(), "public");
-    app.use(express.static(publicDir));
-    app.use("/dashboard", express.static(publicDir));
+	// Serve the plain HTML dashboard after the API. The /web command links to
+	// /dashboard?session=<jwt>, so both mounts are needed for the app and assets.
+	const publicDir = join(process.cwd(), "public");
+	app.use(express.static(publicDir));
+	app.use("/dashboard", express.static(publicDir));
 
-    httpServer = createServer(app);
-    io.attach(httpServer);
+	httpServer = createServer(app);
+	io.attach(httpServer);
 
-    httpServer.listen(process.env['PORT'], () => {
-        Logger.info(`Server listening on ${createWebURL()}`);
-    });
+	httpServer.listen(process.env["PORT"], () => {
+		Logger.info(`Server listening on ${createWebURL()}`);
+	});
 }
 
 export { io };

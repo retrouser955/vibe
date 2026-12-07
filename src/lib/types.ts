@@ -1,5 +1,5 @@
-import { SendableChannels } from "discord.js"
+import { SendableChannels } from "discord.js";
 
 export type QueueMetadata = {
-    channel: SendableChannels
-}
+	channel: SendableChannels;
+};

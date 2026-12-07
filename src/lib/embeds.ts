@@ -4,46 +4,45 @@ import { Colors, EmbedBuilder } from "discord.js";
 const FF_FILTER_CLEAR = "🎧 Cleared all audio playback filters.";
 
 export function createMusicEmbed(track: Track, queue?: GuildQueue, titleOverride?: string) {
-    const duration = `Duration: \`${track.duration}\``;
-    const author = `Artist: **${track.author}**`;
-    const description = `**[${track.title}](${track.url})**\n${duration}\n${author}`;
+	const duration = `Duration: \`${track.duration}\``;
+	const author = `Artist: **${track.author}**`;
+	const description = `**[${track.title}](${track.url})**\n${duration}\n${author}`;
 
-    const embed = new EmbedBuilder()
-        .setTitle(titleOverride ?? `A new track ${queue ? "was queued" : "is starting"}`)
-        .setDescription(description)
-        .setThumbnail(track.thumbnail)
-        .setColor(Colors.Blue);
+	const embed = new EmbedBuilder()
+		.setTitle(titleOverride ?? `A new track ${queue ? "was queued" : "is starting"}`)
+		.setDescription(description)
+		.setThumbnail(track.thumbnail)
+		.setColor(Colors.Blue);
 
-    if (queue) {
-        embed.setFooter({
-            text: `Queued at position ${queue.getSize()}`
-        })
-    }
+	if (queue) {
+		embed.setFooter({
+			text: `Queued at position ${queue.getSize()}`,
+		});
+	}
 
-    return embed;
+	return embed;
 }
 
 export function createVolumeEmbed(volume: number) {
-    const level = Math.max(0, Math.min(200, Math.round(volume)));
-    const icon = level === 0 ? "🔇" : "🔊";
+	const level = Math.max(0, Math.min(200, Math.round(volume)));
+	const icon = level === 0 ? "🔇" : "🔊";
 
-    return new EmbedBuilder()
-        .setTitle(`${icon} Playback Volume`)
-        .setDescription(`The playback volume is now **${level}%**.`)
-        .setColor(Colors.Blue);
+	return new EmbedBuilder()
+		.setTitle(`${icon} Playback Volume`)
+		.setDescription(`The playback volume is now **${level}%**.`)
+		.setColor(Colors.Blue);
 }
 
 export function createAudioFilterEmbed(queue: GuildQueue) {
-    const embed = new EmbedBuilder()
-        .setTitle("Audio Playback Filters")
-        .setDescription(
-            queue.node.filters.enabled.length === 0 ?
-                FF_FILTER_CLEAR :
-                "**🤘 Enabled audio filters**\n" + queue.node.filters.enabled
-                    .map((v) => `- ${v}`)
-                    .join("\n")
-        )
-        .setColor(Colors.Blue);
-    
-    return embed;
+	const embed = new EmbedBuilder()
+		.setTitle("Audio Playback Filters")
+		.setDescription(
+			queue.node.filters.enabled.length === 0
+				? FF_FILTER_CLEAR
+				: "**🤘 Enabled audio filters**\n" +
+						queue.node.filters.enabled.map((v) => `- ${v}`).join("\n"),
+		)
+		.setColor(Colors.Blue);
+
+	return embed;
 }

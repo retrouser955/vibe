@@ -6,36 +6,33 @@ import { AudioFilterName } from "discord-player";
 import { ApplicationCommandOptionType } from "discord.js";
 
 const FF_FILTER_CHOICES = Object.keys(FFMPEG_AUDIO_FILTERS).map((v) => ({
-    name: v,
-    value: v
+	name: v,
+	value: v,
 }));
 
-$: SlashCommand("Toggle playback audio filters.")
+$: SlashCommand("Toggle playback audio filters.");
 export default async function filter({ interaction }: ChatInputCommandContext) {
-    const name = $param(ApplicationCommandOptionType.String, {
-        required: true,
-        choices: [
-            ...FF_FILTER_CHOICES,
-            { name: FILTERS_OFF, value: FILTERS_OFF }
-        ],
-        description: "The filter you want to toggle"
-    });
+	const name = $param(ApplicationCommandOptionType.String, {
+		required: true,
+		choices: [...FF_FILTER_CHOICES, { name: FILTERS_OFF, value: FILTERS_OFF }],
+		description: "The filter you want to toggle",
+	});
 
-    const values = await guardMusicCommand(interaction, true);
-    if(!values) return;
+	const values = await guardMusicCommand(interaction, true);
+	if (!values) return;
 
-    await interaction.deferReply();
+	await interaction.deferReply();
 
-    const { queue } = values;
-    if(name === FILTERS_OFF) {
-        await queue.node.filters.clear();
-        return void interaction.followUp({
-            embeds: [createAudioFilterEmbed(queue)]
-        });
-    }
+	const { queue } = values;
+	if (name === FILTERS_OFF) {
+		await queue.node.filters.clear();
+		return void interaction.followUp({
+			embeds: [createAudioFilterEmbed(queue)],
+		});
+	}
 
-    await queue.node.filters.toggle(name as AudioFilterName);
-    void interaction.followUp({
-        embeds: [createAudioFilterEmbed(queue)]
-    });
+	await queue.node.filters.toggle(name as AudioFilterName);
+	void interaction.followUp({
+		embeds: [createAudioFilterEmbed(queue)],
+	});
 }

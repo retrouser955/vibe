@@ -14,108 +14,115 @@ import { emitAudioFilters } from "./lib/filters.ts";
 import { DeezerExtractor } from "discord-player-deezer";
 
 export const player = new DiscordPlayer({
-    nodes: [
-        {
-            type: "embedded",
-            id: "embedded-1"
-        }
-    ],
-    async send(guildId, payload) {
-        client.guilds.cache.get(guildId)?.shard?.send(payload);
-    },
-    plugins: [lrclibPlugin()],
-    crossfade: {
-        enabled: true,
-        curve: "adaptive",
-        durationMs: 5000,
-        prepareBeforeMs: 30_000
-    }
+	nodes: [
+		{
+			type: "embedded",
+			id: "embedded-1",
+		},
+	],
+	async send(guildId, payload) {
+		client.guilds.cache.get(guildId)?.shard?.send(payload);
+	},
+	plugins: [lrclibPlugin()],
+	crossfade: {
+		enabled: true,
+		curve: "adaptive",
+		durationMs: 5000,
+		prepareBeforeMs: 30_000,
+	},
 });
 
-player.initialize(process.env['USER_ID']!).then(() => {
-    Logger.info("Player has loaded");
+player.initialize(process.env["USER_ID"]!).then(() => {
+	Logger.info("Player has loaded");
 });
 
 const activeLyricsRequests = new Map<string, object>();
 const activeLyricsSubscriptions = new Map<string, () => void>();
 
 player.events.on("playerStart", async (queueUntyped, track) => {
-    const queue = queueUntyped as GuildQueue<QueueMetadata>;
-    const requestToken = {};
-    activeLyricsRequests.set(queue.guildId, requestToken);
+	const queue = queueUntyped as GuildQueue<QueueMetadata>;
+	const requestToken = {};
+	activeLyricsRequests.set(queue.guildId, requestToken);
 
-    queue.metadata.channel.send({
-        embeds: [createMusicEmbed(track)]
-    });
+	queue.metadata.channel.send({
+		embeds: [createMusicEmbed(track)],
+	});
 
-    io.to(`guild:${queue.guildId}`).emit("playerStart", serialize(track));
+	io.to(`guild:${queue.guildId}`).emit("playerStart", serialize(track));
 
-    const lyrics = (await player.lyrics.search(track)).at(0);
-    if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
+	const lyrics = (await player.lyrics.search(track)).at(0);
+	if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
 
-    if (lyrics?.synced) {
-        activeLyricsSubscriptions.get(queue.guildId)?.();
-        queue.syncedLyrics.load(lyrics);
-        const unsubscribe = queue.syncedLyrics.subscribe((line, timestamp) => {
-            if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
+	if (lyrics?.synced) {
+		activeLyricsSubscriptions.get(queue.guildId)?.();
+		queue.syncedLyrics.load(lyrics);
+		const unsubscribe = queue.syncedLyrics.subscribe((line, timestamp) => {
+			if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
 
-            io.to(`guild:${queue.guildId}`).emit("lyricsUpdate", {
-                line,
-                timestamp
-            });
-        });
-        activeLyricsSubscriptions.set(queue.guildId, unsubscribe);
-    }
+			io.to(`guild:${queue.guildId}`).emit("lyricsUpdate", {
+				line,
+				timestamp,
+			});
+		});
+		activeLyricsSubscriptions.set(queue.guildId, unsubscribe);
+	}
 });
 
 const emitAudioTrackUpdate = (eventName: string, queue: GuildQueue, track: Track | Track[]) => {
-    io.to(`guild:${queue.guildId}`)
-        .emit(
-            eventName,
-            Array.isArray(track) ? track.map(v => serialize(v)) : serialize(track)
-        );
-}
+	io.to(`guild:${queue.guildId}`).emit(
+		eventName,
+		Array.isArray(track) ? track.map((v) => serialize(v)) : serialize(track),
+	);
+};
 
-(["audioTrackAdd", "audioTrackRemove", "audioTracksRemove", "audioTracksAdd"] as (keyof GuildQueueEventsMap)[]).forEach(v => {
-    player.events.on(v, (...args: [GuildQueue, Track | Track[]]) => emitAudioTrackUpdate(v, ...args))
+(
+	[
+		"audioTrackAdd",
+		"audioTrackRemove",
+		"audioTracksRemove",
+		"audioTracksAdd",
+	] as (keyof GuildQueueEventsMap)[]
+).forEach((v) => {
+	player.events.on(v, (...args: [GuildQueue, Track | Track[]]) =>
+		emitAudioTrackUpdate(v, ...args),
+	);
 });
 
 player.events.on("emptyQueue", async (queue) => {
-    activeLyricsRequests.delete(queue.guildId);
-    activeLyricsSubscriptions.get(queue.guildId)?.();
-    activeLyricsSubscriptions.delete(queue.guildId);
+	activeLyricsRequests.delete(queue.guildId);
+	activeLyricsSubscriptions.get(queue.guildId)?.();
+	activeLyricsSubscriptions.delete(queue.guildId);
 
-    const guild = client.guilds.cache.get(queue.guildId);
+	const guild = client.guilds.cache.get(queue.guildId);
 
-    (queue.metadata as QueueMetadata).channel.send({
-        embeds: [
-            {
-                title: "Queue has finished!",
-                description: `The queue in ${guild ? `**${guild.name}**` : "the current guild"} has finished! Disconnecting...`,
-                color: Colors.Blue
-            }
-        ]
-    })
+	(queue.metadata as QueueMetadata).channel.send({
+		embeds: [
+			{
+				title: "Queue has finished!",
+				description: `The queue in ${guild ? `**${guild.name}**` : "the current guild"} has finished! Disconnecting...`,
+				color: Colors.Blue,
+			},
+		],
+	});
 
-    await player.deleteQueue(queue.guildId);
+	await player.deleteQueue(queue.guildId);
 
-    io.to(`guild:${queue.guildId}`).emit("emptyQueue");
+	io.to(`guild:${queue.guildId}`).emit("emptyQueue");
 });
 
 player.events.on("audioFiltersUpdate", (queue) => {
-    emitAudioFilters(queue);
+	emitAudioFilters(queue);
 });
 
 player.events.on("volumeChange", (queue) => {
-    io.to(`guild:${queue.guildId}`).emit("volumeUpdate", {
-        volume: queue.node.volume
-    });
+	io.to(`guild:${queue.guildId}`).emit("volumeUpdate", {
+		volume: queue.node.volume,
+	});
 });
 
-
 function updateProgress(queue: GuildQueue, eventName: string) {
-    const progress = queue.node.getTimestamp()!;
-    io.to(`guild:${queue.guildId}`).emit(eventName, progress);
+	const progress = queue.node.getTimestamp()!;
+	io.to(`guild:${queue.guildId}`).emit(eventName, progress);
 }
 
 player.events.on("playerPause", (queue) => updateProgress(queue, "playerPause"));
@@ -124,21 +131,21 @@ player.events.on("playerResume", (queue) => updateProgress(queue, "playerResume"
 client.on(Events.Raw, (payload) => player.receive(payload));
 
 if (process.env.DEEZER_ARL && process.env.DEEZER_MASTER) {
-    // Deezer is faster than the other two and help reduce the rate limit of YT
-    // prio Deezer to be executed first
-    player.extractors.register(DeezerExtractor, {
-        arl: process.env.DEEZER_ARL,
-        decryptionKey: process.env.DEEZER_MASTER,
-        priority: 2
-    });
+	// Deezer is faster than the other two and help reduce the rate limit of YT
+	// prio Deezer to be executed first
+	player.extractors.register(DeezerExtractor, {
+		arl: process.env.DEEZER_ARL,
+		decryptionKey: process.env.DEEZER_MASTER,
+		priority: 2,
+	});
 }
 // @ts-ignore
 player.extractors.register(SpotifyExtractor);
 // @ts-ignore
 player.extractors.register(YoutubeExtractor, {
-    bridge: {
-        from: "yt-music",
-        // @ts-ignore
-        createQuery: (track) => `${track.title} by ${track.author}`
-    }
+	bridge: {
+		from: "yt-music",
+		// @ts-ignore
+		createQuery: (track) => `${track.title} by ${track.author}`,
+	},
 });

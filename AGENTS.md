@@ -32,13 +32,13 @@ Commands are declared with YangonKit macros, enabled by `yangonKit()` in `comman
 Example:
 
 ```ts
-$: SlashCommand("Play a track")
+$: SlashCommand("Play a track");
 export default async function play({ interaction }: ChatInputCommandContext) {
-    const query = $param(ApplicationCommandOptionType.String, {
-        description: "Track to play",
-        required: true
-    });
-    // Handle the interaction.
+	const query = $param(ApplicationCommandOptionType.String, {
+		description: "Track to play",
+		required: true,
+	});
+	// Handle the interaction.
 }
 ```
 
@@ -48,22 +48,22 @@ Existing commands are `/play`, `/pause`, `/resume`, `/nowplaying`, `/skip`, `/fi
 
 All API routes are mounted below `/api` and protected by `authenticateJWT` using `Authorization: Bearer <dashboard-jwt>`. The claims are available as `res.locals.auth` (`user` and `guild`). Keep the route table below synchronized with the implementation.
 
-| Method and path | Behavior |
-| --- | --- |
-| `GET /api/me` | Fetches the token user; response adds `userAvatarURL`. |
-| `GET /api/guild` | Fetches the token guild; response adds `guildIconURL`. |
-| `GET /api/search?query=<text>` | Searches for the token user and returns up to five serialized tracks; invalid/missing query is `400`. Search failures return an empty array. |
-| `GET /api/queue/current` | Returns the current serialized track; missing queue/current track is `404`. |
-| `GET /api/queue?offset=0` | Returns `{ size, tracks }` with at most 20 queued tracks; invalid offset is `400`, missing queue/current track is `404`. |
-| `POST /api/queue` | Adds a deserialized track to an existing queue. Invalid payloads and playlists are `400`; missing queue is `404`; success returns `{ position }`. |
-| `POST /api/queue/skip` | Skips the current track; missing queue is `404`, no current track is `409`, success is `204 No Content`. |
-| `POST /api/queue/toggle-pause` | Toggles playback pause/resume on the current track. Returns `{ playbackState }` (`"paused"` or `"resumed"`), `404` if the guild has no queue, and `409` if there is no current track. |
-| `GET /api/queue/filters` | Returns `{ available, enabled }` filter names. `enabled` is empty when the guild has no queue; this route does not `404`. |
-| `POST /api/queue/filters` | Toggles the filter named in a JSON `{ "filter": "<name>" }` body, or clears every filter when `filter` is `"Off"`. Unknown names are `400`, a missing queue is `404`, and no current track is `409`; success returns `{ filtersEnabled }`. |
-| `GET /api/queue/volume` | Returns `{ volume }` using Discord Player's 0–200 percentage convention. Defaults to `100` when the guild has no queue; this route does not `404`. |
-| `POST /api/queue/volume` | Sets the playback volume from a JSON `{ "volume": <0-200> }` body. A non-numeric or out-of-range value is `400`, a missing queue is `404`, and no current track is `409`; success returns the applied `{ volume }`. |
-| `GET /api/queue/lyrics` | Returns `{ plain, synced, provider }` for the current track. `plain` is `{ available, text }`, `synced` is `{ available, lines: [{ timestampMs, line }] }`, and `provider` is a provider reference or label. Missing queue/lyrics is `404`; no current track is `409`. |
-| `POST /api/queue/stop` | Stops the queue; missing queue is `404`, success is `204 No Content`. |
+| Method and path                | Behavior                                                                                                                                                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/me`                  | Fetches the token user; response adds `userAvatarURL`.                                                                                                                                                                                                                 |
+| `GET /api/guild`               | Fetches the token guild; response adds `guildIconURL`.                                                                                                                                                                                                                 |
+| `GET /api/search?query=<text>` | Searches for the token user and returns up to five serialized tracks; invalid/missing query is `400`. Search failures return an empty array.                                                                                                                           |
+| `GET /api/queue/current`       | Returns the current serialized track; missing queue/current track is `404`.                                                                                                                                                                                            |
+| `GET /api/queue?offset=0`      | Returns `{ size, tracks }` with at most 20 queued tracks; invalid offset is `400`, missing queue/current track is `404`.                                                                                                                                               |
+| `POST /api/queue`              | Adds a deserialized track to an existing queue. Invalid payloads and playlists are `400`; missing queue is `404`; success returns `{ position }`.                                                                                                                      |
+| `POST /api/queue/skip`         | Skips the current track; missing queue is `404`, no current track is `409`, success is `204 No Content`.                                                                                                                                                               |
+| `POST /api/queue/toggle-pause` | Toggles playback pause/resume on the current track. Returns `{ playbackState }` (`"paused"` or `"resumed"`), `404` if the guild has no queue, and `409` if there is no current track.                                                                                  |
+| `GET /api/queue/filters`       | Returns `{ available, enabled }` filter names. `enabled` is empty when the guild has no queue; this route does not `404`.                                                                                                                                              |
+| `POST /api/queue/filters`      | Toggles the filter named in a JSON `{ "filter": "<name>" }` body, or clears every filter when `filter` is `"Off"`. Unknown names are `400`, a missing queue is `404`, and no current track is `409`; success returns `{ filtersEnabled }`.                             |
+| `GET /api/queue/volume`        | Returns `{ volume }` using Discord Player's 0–200 percentage convention. Defaults to `100` when the guild has no queue; this route does not `404`.                                                                                                                     |
+| `POST /api/queue/volume`       | Sets the playback volume from a JSON `{ "volume": <0-200> }` body. A non-numeric or out-of-range value is `400`, a missing queue is `404`, and no current track is `409`; success returns the applied `{ volume }`.                                                    |
+| `GET /api/queue/lyrics`        | Returns `{ plain, synced, provider }` for the current track. `plain` is `{ available, text }`, `synced` is `{ available, lines: [{ timestampMs, line }] }`, and `provider` is a provider reference or label. Missing queue/lyrics is `404`; no current track is `409`. |
+| `POST /api/queue/stop`         | Stops the queue; missing queue is `404`, success is `204 No Content`.                                                                                                                                                                                                  |
 
 `src/server/server.ts` installs `express.json()`, so JSON request bodies are parsed. The queue-add route passes its body to Discord Player's `deserialize`; maintain compatibility with the expected serialized payload and validate untrusted input. API serialization formats should not be assumed to be live class instances.
 
@@ -75,26 +75,26 @@ Serialized track payloads have this shape:
 
 ```json
 {
-  "type": "track",
-  "version": 1,
-  "data": {
-    "sourceReference": {
-      "pluginId": "...",
-      "data": "..."
-    },
-    "id": "...",
-    "title": "...",
-    "author": "...",
-    "description": "...",
-    "url": "...",
-    "thumbnail": "...",
-    "durationMS": 180000,
-    "views": 1000,
-    "requestedBy": "...",
-    "source": "...",
-    "live": false,
-    "metadata": null
-  }
+	"type": "track",
+	"version": 1,
+	"data": {
+		"sourceReference": {
+			"pluginId": "...",
+			"data": "..."
+		},
+		"id": "...",
+		"title": "...",
+		"author": "...",
+		"description": "...",
+		"url": "...",
+		"thumbnail": "...",
+		"durationMS": 180000,
+		"views": 1000,
+		"requestedBy": "...",
+		"source": "...",
+		"live": false,
+		"metadata": null
+	}
 }
 ```
 
@@ -106,14 +106,14 @@ Use the same token for HTTP and Socket.IO. Do not log or expose dashboard URLs o
 
 Environment variables are documented in `.env.example`:
 
-| Variable | Purpose |
-| --- | --- |
-| `TOKEN` | Discord bot token |
-| `USER_ID` | Discord bot user ID used by player initialization |
-| `PORT` | HTTP and Socket.IO listening port |
-| `BASE_URL` | Public origin used to construct dashboard links |
-| `NODE_ENV` | Runtime environment; development mode appends `:<PORT>` to `BASE_URL` |
-| `DASHBOARD_TOKEN` | JWT signing/verifying secret |
+| Variable          | Purpose                                                               |
+| ----------------- | --------------------------------------------------------------------- |
+| `TOKEN`           | Discord bot token                                                     |
+| `USER_ID`         | Discord bot user ID used by player initialization                     |
+| `PORT`            | HTTP and Socket.IO listening port                                     |
+| `BASE_URL`        | Public origin used to construct dashboard links                       |
+| `NODE_ENV`        | Runtime environment; development mode appends `:<PORT>` to `BASE_URL` |
+| `DASHBOARD_TOKEN` | JWT signing/verifying secret                                          |
 
 Never commit `.env` or real credentials. The bot does not require Administrator permission. Audio runtime requirements should follow the installed Discord Player/extractor versions.
 
@@ -122,6 +122,8 @@ Useful scripts from `package.json`:
 - `yarn dev` — start CommandKit development mode.
 - `yarn build` — type-check and create the production build.
 - `yarn start` — start the production build.
+- `yarn format` / `yarn format:check` — format with Oxfmt or verify formatting. `.oxfmtrc.json` sets tabs at width 4.
+- `yarn lint` / `yarn lint:fix` — lint with Oxlint or apply its fixes. `.oxlintrc.json` disables `no-unused-labels` because YangonKit uses the `$:` label as a compiler icon.
 - From `dashboard/`, `yarn dev` starts Vite and `yarn build` type-checks and builds the frontend into `dashboard/dist`.
 
 The Vite proxy's `BACKEND_URL` is a dashboard development setting, not a required backend environment variable. Build the backend and dashboard separately. The Express static middleware and SPA fallback for production hosting have not yet been added.
