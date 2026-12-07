@@ -4,7 +4,7 @@ Vibe is a Discord music bot with an Express API and Socket.IO backend. The backe
 
 <div align="center">
 	<p>
-		<img src="https://img.shields.io/badge/Powered_By-YangonKit-yellow?style=for-the-badge" />
+		<a href="https://github.com/retrouser955/yangonkit"><img src="https://img.shields.io/badge/Powered_By-YangonKit-yellow?style=for-the-badge" /></a>
 		<img src="https://img.shields.io/badge/Written_in-TypeScript-blue?logo=typescript&style=for-the-badge" />
 	</p>
 </div>
