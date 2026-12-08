@@ -72,7 +72,7 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 					await message.edit({
 						embeds: [
 							new EmbedBuilder()
-								.setColor(Colors.Blue)
+								.setColor(Colors.DarkBlue)
 								.setImage(`attachment://${image.name}`),
 						],
 						files: [new AttachmentBuilder(image.buffer, { name: image.name })],
