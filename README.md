@@ -23,6 +23,7 @@ You can use [this link](https://discord.com/oauth2/authorize?client_id=899265546
 - YouTube and Spotify search/playback extractors are registered with Discord Player.
 - The `/web` dashboard can search, manage the queue, toggle FFmpeg audio filters, and show synchronized lyrics.
 - The same dashboard runs as a Discord Activity with `/activity`, authenticated through the Embedded App SDK instead of a link token.
+- While the Activity is open, the viewer's Rich Presence shows the current track as a "Listening" activity, with elapsed time, and clears to "Nothing playing" when the queue ends.
 - Authenticated API endpoints expose user, guild, search, and queue operations.
 - Socket.IO connections authenticate with a JWT and receive guild-scoped player events.
 

@@ -90,6 +90,7 @@ const state = {
 	lyricsActive: -1,
 	guildIconURL: null,
 	expired: false,
+	presenceFailed: false,
 	socket: null,
 };
 
@@ -206,17 +207,30 @@ async function bootstrapActivity() {
 
 	if (!discordSdk.guildId) throw new Error("The activity must be launched in a server.");
 
-	const authorized = await withTimeout(
-		discordSdk.commands.authorize({
-			client_id: clientId,
-			response_type: "code",
-			state: "",
-			prompt: "none",
-			scope: ["identify", "guilds"],
-		}),
-		15_000,
-		"Discord did not return an authorization code. Check the OAuth2 redirect URI in the Developer Portal.",
-	);
+	const authorize = (scopes) =>
+		withTimeout(
+			discordSdk.commands.authorize({
+				client_id: clientId,
+				response_type: "code",
+				state: "",
+				prompt: "none",
+				scope: scopes,
+			}),
+			15_000,
+			"Discord did not return an authorization code. Check the OAuth2 redirect URI in the Developer Portal.",
+		);
+
+	let authorized;
+
+	try {
+		authorized = await authorize(["identify", "guilds", "rpc.activities.write"]);
+	} catch (error) {
+		// Rich Presence is optional: retry without the scope so the player still
+		// works when the user or the app cannot grant it.
+		console.error("[activity] could not authorize rich presence", error);
+		state.presenceFailed = true;
+		authorized = await authorize(["identify", "guilds"]);
+	}
 
 	const response = await withTimeout(
 		fetch("/api/token", {
@@ -260,6 +274,77 @@ function refreshActivitySession() {
 	}
 
 	return sessionRefresh;
+}
+
+/* ---------------------------------------------------------- rich presence */
+
+const PRESENCE_TEXT_MAX = 128;
+const PRESENCE_URL_MAX = 256;
+
+function clip(value, max) {
+	const text = typeof value === "string" ? value : "";
+	return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+function elapsedMs() {
+	if (!state.current) return 0;
+	return state.paused
+		? state.elapsedBase
+		: state.elapsedBase + (performance.now() - state.anchor);
+}
+
+function presenceAssets(thumbnail, title) {
+	if (typeof thumbnail !== "string" || !thumbnail) return undefined;
+
+	let url;
+
+	try {
+		url = new URL(thumbnail);
+	} catch {
+		return undefined;
+	}
+
+	if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
+	if (url.href.length > PRESENCE_URL_MAX) return undefined;
+
+	// Rich Presence assets are fetched by Discord, not the Activity proxy, so the
+	// raw absolute thumbnail URL is used instead of the /api/thumbnail relay.
+	return {
+		large_image: url.href,
+		large_text: clip(title || "Now playing", PRESENCE_TEXT_MAX),
+	};
+}
+
+let presenceSignature = "";
+
+// Listening presence for the current viewer. Discord renders a live timer from
+// timestamps.start, so the playback position is converted to a start instant.
+function syncPresence() {
+	if (!discordSdk || state.presenceFailed) return;
+
+	const data = state.current ? trackData(state.current) : null;
+	const activity = data
+		? {
+				type: 2,
+				details: clip(data.title || "Unknown title", PRESENCE_TEXT_MAX),
+				state: clip(data.author || "Unknown artist", PRESENCE_TEXT_MAX),
+				assets: presenceAssets(data.thumbnail, data.title),
+				timestamps: {
+					start: Math.max(0, Math.floor((Date.now() - elapsedMs()) / 1000)),
+				},
+			}
+		: { type: 2, details: "Nothing playing" };
+
+	const signature = JSON.stringify(activity);
+
+	if (signature === presenceSignature) return;
+	presenceSignature = signature;
+
+	discordSdk.commands.setActivity({ activity }).catch((error) => {
+		// A 4006 error means the scope was not granted; stop retrying this session.
+		console.error("[activity] could not set rich presence", error);
+		state.presenceFailed = true;
+	});
 }
 
 /* ----------------------------------------------------------------- helpers */
@@ -885,6 +970,7 @@ function setTrack(track, startMs = 0, totalMs = 0) {
 	resetLyrics();
 	void loadLyrics();
 	startTicking();
+	syncPresence();
 }
 
 function setIdle() {
@@ -904,6 +990,7 @@ function setIdle() {
 	renderVolume();
 	resetLyrics();
 	updateProgress(0);
+	syncPresence();
 }
 
 function applyPlayback(payload, paused) {
@@ -921,6 +1008,7 @@ function applyPlayback(payload, paused) {
 		state.anchor = performance.now();
 		startTicking();
 	}
+	syncPresence();
 }
 
 async function loadCurrent() {
