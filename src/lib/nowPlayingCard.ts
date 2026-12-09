@@ -282,7 +282,7 @@ export function renderNowPlayingCard(options: CardOptions): Buffer {
 	if (ratio !== 1) ctx.scale(ratio, ratio);
 
 	if (options.background) drawBackground(ctx, options.background, ratio);
-	
+
 	const shift = options.requester ? 0 : 32;
 
 	drawPanel(ctx);

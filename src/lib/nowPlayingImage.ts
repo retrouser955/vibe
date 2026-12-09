@@ -3,7 +3,7 @@ import type { Track } from "discord-player";
 import { User } from "discord.js";
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { constants as osConstants, setPriority, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import client from "../app.ts";
@@ -153,6 +153,30 @@ async function isFfmpegAvailable() {
 	return ffmpegAvailable;
 }
 
+function runFfmpeg(args: string[]) {
+	return new Promise<void>((resolve, reject) => {
+		const child = execFile(
+			FFMPEG,
+			args,
+			{ timeout: 25_000, windowsHide: true, maxBuffer: 1024 * 1024 },
+			(error) => {
+				if (error) reject(error);
+				else resolve();
+			},
+		);
+
+		if (typeof child.pid === "number") {
+			try {
+				// Below normal, not idle: audio keeps a large scheduling advantage while
+				// the encode still makes progress on a pegged host.
+				setPriority(child.pid, osConstants.priority.PRIORITY_BELOW_NORMAL);
+			} catch {
+				// Already exited, or the platform refused; that is not fatal.
+			}
+		}
+	});
+}
+
 export async function encodeAnimatedWebp(source: Buffer, cardPng: Buffer): Promise<Buffer> {
 	const directory = await mkdtemp(join(tmpdir(), "now-playing-"));
 
@@ -164,51 +188,53 @@ export async function encodeAnimatedWebp(source: Buffer, cardPng: Buffer): Promi
 		await writeFile(sourcePath, source);
 		await writeFile(cardPath, cardPng);
 
-		await execFileAsync(
-			FFMPEG,
-			[
-				"-hide_banner",
-				"-loglevel",
-				"error",
-				"-y",
-				"-i",
-				sourcePath,
-				"-loop",
-				"1",
-				"-i",
-				cardPath,
-				"-filter_complex",
-				`[0:v]fps=${FPS},` +
-					`scale=${BLUR_WIDTH}:${BLUR_HEIGHT}:force_original_aspect_ratio=increase:flags=lanczos,` +
-					`crop=${BLUR_WIDTH}:${BLUR_HEIGHT},` +
-					`gblur=sigma=${BLUR_SIGMA},` +
-					"eq=brightness=-0.10:saturation=0.95,vignette=PI/8," +
-					`scale=${CARD_WIDTH}:${CARD_HEIGHT}:flags=lanczos[bg];` +
-					`[1:v]scale=${CARD_WIDTH}:${CARD_HEIGHT}:flags=lanczos[card];` +
-					"[bg][card]overlay=0:0:format=auto:shortest=1,format=bgra[out]",
-				"-map",
-				"[out]",
-				"-frames:v",
-				String(FPS * MAX_SECONDS),
-				"-c:v",
-				"libwebp_anim",
-				"-lossless",
-				"0",
-				"-q:v",
-				String(QUALITY),
-				"-compression_level",
-				"6",
-				"-preset",
-				"drawing",
-				"-loop",
-				"0",
-				"-an",
-				"-f",
-				"webp",
-				outputPath,
-			],
-			{ timeout: 25_000, windowsHide: true, maxBuffer: 1024 * 1024 },
-		);
+		await runFfmpeg([
+			"-hide_banner",
+			"-loglevel",
+			"error",
+			"-y",
+			"-threads",
+			"1",
+			"-filter_threads",
+			"1",
+			"-filter_complex_threads",
+			"1",
+			"-i",
+			sourcePath,
+			"-loop",
+			"1",
+			"-i",
+			cardPath,
+			"-filter_complex",
+			`[0:v]fps=${FPS},` +
+				`scale=${BLUR_WIDTH}:${BLUR_HEIGHT}:force_original_aspect_ratio=increase:flags=lanczos,` +
+				`crop=${BLUR_WIDTH}:${BLUR_HEIGHT},` +
+				`gblur=sigma=${BLUR_SIGMA},` +
+				"eq=brightness=-0.10:saturation=0.95,vignette=PI/8," +
+				`scale=${CARD_WIDTH}:${CARD_HEIGHT}:flags=lanczos[bg];` +
+				`[1:v]scale=${CARD_WIDTH}:${CARD_HEIGHT}:flags=lanczos[card];` +
+				"[bg][card]overlay=0:0:format=auto:shortest=1,format=bgra[out]",
+			"-map",
+			"[out]",
+			"-frames:v",
+			String(FPS * MAX_SECONDS),
+			"-c:v",
+			"libwebp_anim",
+			"-lossless",
+			"0",
+			"-q:v",
+			String(QUALITY),
+			// `libwebp_anim` only exposes lossless/preset/quality: compression_level and
+			// cr_threshold are accepted but have no effect on this encoder.
+			"-preset",
+			"drawing",
+			"-loop",
+			"0",
+			"-an",
+			"-f",
+			"webp",
+			outputPath,
+		]);
 
 		const result = await readFile(outputPath);
 		if (result.byteLength < 1024) throw new Error("ffmpeg returned an empty animation");
