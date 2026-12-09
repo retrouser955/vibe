@@ -1,4 +1,10 @@
-import { createCanvas, GlobalFonts, type Image, type SKRSContext2D } from "@napi-rs/canvas";
+import {
+	createCanvas,
+	GlobalFonts,
+	type Canvas,
+	type Image,
+	type SKRSContext2D,
+} from "@napi-rs/canvas";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -270,10 +276,12 @@ function drawAvatar(
 }
 
 /**
- * Renders the now-playing card. Without `background` the frame is transparent
- * except for the panel, which is what the ffmpeg overlay consumes.
+ * Renders the now-playing card onto a canvas. Without `background` the frame is
+ * transparent except for the panel, which is what the ffmpeg overlay consumes.
+ * Drawing is cheap and deferred by Skia; the encode is what costs CPU, so the
+ * hot path reads raw pixels instead of paying for a PNG.
  */
-export function renderNowPlayingCard(options: CardOptions): Buffer {
+export function renderNowPlayingCardCanvas(options: CardOptions): Canvas {
 	const faces = fontFaces();
 	const ratio = Math.max(1, options.pixelRatio ?? 1);
 	const canvas = createCanvas(Math.round(CARD_WIDTH * ratio), Math.round(CARD_HEIGHT * ratio));
@@ -334,5 +342,9 @@ export function renderNowPlayingCard(options: CardOptions): Buffer {
 		);
 	}
 
-	return canvas.toBuffer("image/png");
+	return canvas;
+}
+
+export function renderNowPlayingCard(options: CardOptions): Buffer {
+	return renderNowPlayingCardCanvas(options).toBuffer("image/png");
 }

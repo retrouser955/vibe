@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadImage } from "@napi-rs/canvas";
-import { renderNowPlayingCard } from "../src/lib/nowPlayingCard.ts";
-import { encodeAnimatedWebp, CARD_SCALE } from "../src/lib/nowPlayingImage.ts";
+import { renderNowPlayingCard, renderNowPlayingCardCanvas } from "../src/lib/nowPlayingCard.ts";
+import { cardFrame, encodeAnimatedWebp, CARD_SCALE } from "../src/lib/nowPlayingImage.ts";
 
 const FFMPEG = process.env["FFMPEG_PATH"] ?? "ffmpeg";
 const OUTPUT_DIR = join(process.cwd(), "preview");
@@ -115,13 +115,14 @@ async function main() {
 		]);
 		const avatar = await loadImage(avatarBuffer);
 
-		const card = renderNowPlayingCard({
+		const cardCanvas = renderNowPlayingCardCanvas({
 			content: SAMPLE,
 			thumbnail: cover,
 			requester: { name: SAMPLE.requester },
 			requesterAvatar: avatar,
 			pixelRatio: CARD_SCALE,
 		});
+		const card = cardCanvas.toBuffer("image/png");
 
 		const staticFrame = renderNowPlayingCard({
 			content: SAMPLE,
@@ -131,7 +132,7 @@ async function main() {
 			background: cover,
 		});
 
-		const animated = await encodeAnimatedWebp(source, card);
+		const animated = await encodeAnimatedWebp(source, cardFrame(cardCanvas));
 
 		const written: Array<[string, Buffer]> = [
 			["static.png", staticFrame],

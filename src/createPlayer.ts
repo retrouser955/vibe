@@ -35,11 +35,18 @@ player.initialize(process.env["USER_ID"]!).then(() => {
 
 const activeLyricsRequests = new Map<string, object>();
 const activeLyricsSubscriptions = new Map<string, () => void>();
+const activeImageBuilds = new Map<string, AbortController>();
 
 player.events.on("playerStart", async (queueUntyped, track) => {
 	const queue = queueUntyped as GuildQueue<QueueMetadata>;
 	const requestToken = {};
 	activeLyricsRequests.set(queue.guildId, requestToken);
+
+	// A skip makes the previous card irrelevant; cancel its fetch/render/encode
+	// so it cannot sit in the encode slot ahead of the track now playing.
+	activeImageBuilds.get(queue.guildId)?.abort();
+	const imageAbort = new AbortController();
+	activeImageBuilds.set(queue.guildId, imageAbort);
 
 	io.to(`guild:${queue.guildId}`).emit("playerStart", serialize(track));
 
@@ -57,11 +64,12 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 
 	queue.metadata.channel.send({ embeds: [embed] }).then(
 		(message) => {
-			if (!animatedThumbnail) return;
+			if (!animatedThumbnail || imageAbort.signal.aborted) return;
 
-			void buildNowPlayingImage(track, animatedThumbnail)
+			void buildNowPlayingImage(track, animatedThumbnail, imageAbort.signal)
 				.then(async (image) => {
 					if (!image) return;
+					if (imageAbort.signal.aborted) return;
 					if (queue.currentTrack?.id !== track.id) return;
 
 					await message.edit({
@@ -74,6 +82,7 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 					});
 				})
 				.catch((error: unknown) => {
+					if (imageAbort.signal.aborted) return;
 					Logger.warn(`Could not build the now-playing card: ${error}`);
 				});
 		},
@@ -124,6 +133,8 @@ function clearQueueState(guildId: string) {
 	activeLyricsRequests.delete(guildId);
 	activeLyricsSubscriptions.get(guildId)?.();
 	activeLyricsSubscriptions.delete(guildId);
+	activeImageBuilds.get(guildId)?.abort();
+	activeImageBuilds.delete(guildId);
 
 	const room = io.to(`guild:${guildId}`);
 	// `queueDelete` is the general reset. `emptyQueue` is still emitted so

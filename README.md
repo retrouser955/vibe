@@ -19,6 +19,7 @@ You can use [this link](https://discord.com/oauth2/authorize?client_id=899265546
 - `/pause` pauses the currently playing track.
 - `/nowplaying` displays the current track and its progress.
 - `/filter` toggles playback audio filters. Requires an existing queue and the user to share the bot's voice channel.
+- `/status` reports host CPU/RAM and the Remedia playback engine's CPU/RAM.
 - `/skip` skips the current track.
 - YouTube and Spotify search/playback extractors are registered with Discord Player.
 - The `/web` dashboard can search, manage the queue, toggle FFmpeg audio filters, and show synchronized lyrics.
@@ -119,6 +120,10 @@ Lists the current queue. Shows the next 10 upcoming tracks with links, and notes
 ### `/stop`
 
 Stops and destroys the current queue for the guild. Requires an existing queue and the user to share the bot's voice channel.
+
+### `/status`
+
+Reports CPU and RAM usage for the host and for the Remedia playback engine. It does not require a queue or a voice channel. The host CPU figure samples a quarter second of CPU time; the Remedia figures come from `player.nodeSnapshots` and the command waits up to a few seconds for the native collector's first CPU sample.
 
 ## Dashboard
 
