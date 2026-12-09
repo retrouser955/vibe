@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadImage } from "@napi-rs/canvas";
 import { renderNowPlayingCard } from "../src/lib/nowPlayingCard.ts";
-import { encodeAnimatedWebp } from "../src/lib/nowPlayingImage.ts";
+import { encodeAnimatedWebp, CARD_SCALE } from "../src/lib/nowPlayingImage.ts";
 
 const FFMPEG = process.env["FFMPEG_PATH"] ?? "ffmpeg";
 const OUTPUT_DIR = join(process.cwd(), "preview");
@@ -13,7 +13,7 @@ const SAMPLE = {
 	title: "Never Gonna Give You Up (Official Video) [Remastered 4K]",
 	author: "Rick Astley",
 	duration: "3:33",
-	requester: "",
+	requester: "Retro",
 };
 
 const arguments_ = process.argv.slice(2);
@@ -120,6 +120,7 @@ async function main() {
 			thumbnail: cover,
 			requester: { name: SAMPLE.requester },
 			requesterAvatar: avatar,
+			pixelRatio: CARD_SCALE,
 		});
 
 		const staticFrame = renderNowPlayingCard({

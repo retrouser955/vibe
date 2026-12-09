@@ -19,8 +19,12 @@ const execFileAsync = promisify(execFile);
 
 const FFMPEG = process.env["FFMPEG_PATH"] || "ffmpeg";
 const FPS = 12;
-const DURATION_SECONDS = 3;
-const QUALITY = 72;
+const MAX_SECONDS = 12;
+const QUALITY = 85;
+export const CARD_SCALE = 2;
+const BLUR_WIDTH = 320;
+const BLUR_HEIGHT = 180;
+const BLUR_SIGMA = 3;
 const FETCH_TIMEOUT_MS = 6000;
 const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
 const CACHE_LIMIT = 6;
@@ -174,20 +178,28 @@ export async function encodeAnimatedWebp(source: Buffer, cardPng: Buffer): Promi
 				"-i",
 				cardPath,
 				"-filter_complex",
-				`[0:v]scale=${CARD_WIDTH}:${CARD_HEIGHT}:force_original_aspect_ratio=increase,` +
-					`crop=${CARD_WIDTH}:${CARD_HEIGHT},fps=${FPS},gblur=sigma=10,` +
-					"eq=brightness=-0.10:saturation=0.95,vignette=PI/8[bg];" +
-					"[bg][1:v]overlay=0:0:format=auto,format=yuv420p[out]",
+				`[0:v]fps=${FPS},` +
+					`scale=${BLUR_WIDTH}:${BLUR_HEIGHT}:force_original_aspect_ratio=increase:flags=lanczos,` +
+					`crop=${BLUR_WIDTH}:${BLUR_HEIGHT},` +
+					`gblur=sigma=${BLUR_SIGMA},` +
+					"eq=brightness=-0.10:saturation=0.95,vignette=PI/8," +
+					`scale=${CARD_WIDTH}:${CARD_HEIGHT}:flags=lanczos[bg];` +
+					`[1:v]scale=${CARD_WIDTH}:${CARD_HEIGHT}:flags=lanczos[card];` +
+					"[bg][card]overlay=0:0:format=auto:shortest=1,format=bgra[out]",
 				"-map",
 				"[out]",
-				"-t",
-				String(DURATION_SECONDS),
+				"-frames:v",
+				String(FPS * MAX_SECONDS),
 				"-c:v",
 				"libwebp_anim",
 				"-lossless",
 				"0",
 				"-q:v",
 				String(QUALITY),
+				"-compression_level",
+				"6",
+				"-preset",
+				"drawing",
 				"-loop",
 				"0",
 				"-an",
@@ -243,7 +255,7 @@ export async function buildNowPlayingImage(
 
 	if (await isFfmpegAvailable()) {
 		try {
-			const card = renderNowPlayingCard(base);
+			const card = renderNowPlayingCard({ ...base, pixelRatio: CARD_SCALE });
 			const buffer = await encodeAnimatedWebp(source, card);
 			image = { buffer, name: "now-playing.webp" };
 		} catch {

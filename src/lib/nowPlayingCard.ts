@@ -70,6 +70,12 @@ export type CardOptions = {
 	thumbnail?: Image | null;
 	/** When set, the card is composed over a blurred, darkened copy of it. */
 	background?: Image | null;
+	/**
+	 * Supersampling factor. The canvas and every drawn element scale by it while
+	 * the layout stays in logical 960x540 coordinates, so the ffmpeg pass can
+	 * downsample crisp text instead of encoding single-scale output.
+	 */
+	pixelRatio?: number;
 };
 
 function roundedRect(
@@ -152,17 +158,21 @@ function drawLabelValue(
 	ctx.fillText(fitText(ctx, value, remaining), x + labelWidth, y);
 }
 
-function drawBackground(ctx: SKRSContext2D, image: Image) {
+function drawBackground(ctx: SKRSContext2D, image: Image, ratio: number) {
 	// Overscan so the blur falloff never reaches the visible frame edges.
 	const over = 48;
-	const layer = createCanvas(CARD_WIDTH + over * 2, CARD_HEIGHT + over * 2);
+	const width = CARD_WIDTH + over * 2;
+	const height = CARD_HEIGHT + over * 2;
+	const layer = createCanvas(Math.round(width * ratio), Math.round(height * ratio));
 	const layerCtx = layer.getContext("2d");
+	layerCtx.scale(ratio, ratio);
 
-	layerCtx.filter = "blur(22px)";
-	drawCover(layerCtx, image, 0, 0, layer.width, layer.height);
+	// The filter runs in device pixels, so the radius tracks the pixel ratio.
+	layerCtx.filter = `blur(${22 * ratio}px)`;
+	drawCover(layerCtx, image, 0, 0, width, height);
 	layerCtx.filter = "none";
 
-	ctx.drawImage(layer, -over, -over);
+	ctx.drawImage(layer, -over, -over, width, height);
 
 	ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
 	ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
@@ -265,13 +275,14 @@ function drawAvatar(
  */
 export function renderNowPlayingCard(options: CardOptions): Buffer {
 	const faces = fontFaces();
-	const canvas = createCanvas(CARD_WIDTH, CARD_HEIGHT);
+	const ratio = Math.max(1, options.pixelRatio ?? 1);
+	const canvas = createCanvas(Math.round(CARD_WIDTH * ratio), Math.round(CARD_HEIGHT * ratio));
 	const ctx = canvas.getContext("2d");
 
-	if (options.background) drawBackground(ctx, options.background);
+	if (ratio !== 1) ctx.scale(ratio, ratio);
 
-	// Without a requester the card's bottom row is empty, so the visual block is
-	// centred instead of leaving a gap under the thumbnail.
+	if (options.background) drawBackground(ctx, options.background, ratio);
+	
 	const shift = options.requester ? 0 : 32;
 
 	drawPanel(ctx);
