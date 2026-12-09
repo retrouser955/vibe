@@ -2764,10 +2764,10 @@ signal-exit@^4.1.0:
   resolved "https://registry.yarnpkg.com/signal-exit/-/signal-exit-4.1.0.tgz#952188c1cbd546070e2dd20d0f41c0ae0530cb04"
   integrity sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==
 
-simple-ytdl-core@^1.2.2:
-  version "1.2.2"
-  resolved "https://registry.yarnpkg.com/simple-ytdl-core/-/simple-ytdl-core-1.2.2.tgz#8b1cc3f081ba92a91da25c4ea8854d4345ff3f3f"
-  integrity sha512-8JbIO/ONQokSqaThEuVKcA39NJHb+eVpl2OLYI0cCagyNceWI/KMIK/60qusTT2PPm9hypqOaDsVX4VtXAnDGA==
+simple-ytdl-core@^1.2.4:
+  version "1.2.4"
+  resolved "https://registry.yarnpkg.com/simple-ytdl-core/-/simple-ytdl-core-1.2.4.tgz#4d5ab235b1a0c494dde56e995f08e3159efef381"
+  integrity sha512-kKElIzz7hwqc5kyeaKeHu7AJnlrXal2Xw5GHj7RYAV8CQ0+wnG6wDgK3aocPcslxfoz+9DuzylmHtB6ERIqQug==
   dependencies:
     "@napi-rs/canvas" "^1.0.8"
     jsdom "29.0.1"
