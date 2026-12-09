@@ -19,7 +19,11 @@ const execFileAsync = promisify(execFile);
 
 const FFMPEG = process.env["FFMPEG_PATH"] || "ffmpeg";
 const FPS = 12;
-const MAX_SECONDS = 12;
+/**
+ * The source preview loops for about six seconds. Four is enough to read the
+ * motion and keeps the encode off the CPU for a shorter window.
+ */
+const CLIP_SECONDS = 4;
 const QUALITY = 85;
 export const CARD_SCALE = 2;
 const BLUR_WIDTH = 320;
@@ -217,7 +221,7 @@ export async function encodeAnimatedWebp(source: Buffer, cardPng: Buffer): Promi
 			"-map",
 			"[out]",
 			"-frames:v",
-			String(FPS * MAX_SECONDS),
+			String(FPS * CLIP_SECONDS),
 			"-c:v",
 			"libwebp_anim",
 			"-lossless",

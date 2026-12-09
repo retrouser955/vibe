@@ -26,12 +26,7 @@ export const player = new DiscordPlayer({
 		client.guilds.cache.get(guildId)?.shard?.send(payload);
 	},
 	plugins: [lrclibPlugin()],
-	crossfade: {
-		enabled: true,
-		curve: "adaptive",
-		durationMs: 5000,
-		prepareBeforeMs: 30_000,
-	},
+	crossfade: false,
 });
 
 player.initialize(process.env["USER_ID"]!).then(() => {
