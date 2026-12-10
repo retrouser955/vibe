@@ -1,4 +1,5 @@
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { Colors, EmbedBuilder, MessageFlags } from "discord.js";
 
@@ -14,7 +15,7 @@ export default async function queue({ interaction }: ChatInputCommandContext) {
 		return interaction.reply({
 			embeds: [
 				new EmbedBuilder()
-					.setDescription("❎ | The queue is now empty.")
+					.setDescription(`${emojis.warning} | The queue is now empty.`)
 					.setColor(Colors.Red),
 			],
 			flags: MessageFlags.Ephemeral,
@@ -28,7 +29,7 @@ export default async function queue({ interaction }: ChatInputCommandContext) {
 	await interaction.deferReply();
 
 	const embed = new EmbedBuilder()
-		.setTitle(`📋 Queue: ${interaction.guild?.name}`)
+		.setTitle(`${emojis.queue} Queue: ${interaction.guild?.name}`)
 		.setDescription(lines.join("\n"))
 		.setColor(Colors.Blue)
 		.setThumbnail(upcoming[0]?.thumbnail ?? null);

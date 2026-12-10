@@ -1,4 +1,5 @@
 import { createMusicEmbed } from "@/lib/embeds.ts";
+import { emojis, progressBar } from "@/lib/emojis.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { MessageFlags } from "discord.js";
@@ -13,28 +14,20 @@ export default async function nowplaying({ interaction }: ChatInputCommandContex
 
 	if (!track)
 		return void interaction.reply({
-			content: "❎ | There are no tracks playing",
+			content: `${emojis.error} | There are no tracks playing`,
 			flags: MessageFlags.Ephemeral,
 		});
 
 	await interaction.deferReply();
-	const embed = createMusicEmbed(track, undefined, "Now Playing.");
+	const embed = createMusicEmbed(track, undefined, `${emojis.nowplaying} Now Playing.`);
 
-	const hasEmojis = !!(process.env.BAR_EMPTY && process.env.BAR_FILLED);
-
-	const bar = queue.node.createProgressBar(
-		hasEmojis
-			? {
-					leftChar: process.env.BAR_FILLED,
-					rightChar: process.env.BAR_EMPTY,
-					indicator: process.env.BAR_FILLED,
-					length: 10,
-					timecodes: false,
-				}
-			: {
-					timecodes: false,
-				},
-	);
+	const bar = queue.node.createProgressBar({
+		leftChar: progressBar.filled,
+		rightChar: progressBar.empty,
+		indicator: progressBar.indicator,
+		length: 10,
+		timecodes: false,
+	});
 	const stamp = queue.node.getTimestamp()!;
 
 	embed.setDescription(

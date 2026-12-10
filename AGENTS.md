@@ -158,6 +158,14 @@ Environment variables are documented in `.env.example`:
 
 Never commit `.env` or real credentials. The bot does not require Administrator permission. Audio runtime requirements should follow the installed Discord Player/extractor versions.
 
+## Emoji config
+
+`assets/emojis/config.example.json` is the committed template and holds only plain Unicode emoji. Copy it to `assets/emojis/config.json` (git-ignored) for the running instance; that local file may use `<:name:id>` / `<a:name:id>` tags for uploaded custom emoji. `src/lib/emojis.ts` loads `config.json` at startup from the working directory (like `assets/fonts`) and falls back to the safe Unicode defaults compiled into that module when a key is missing, empty, or the file cannot be read. Import `emojis` or `progressBar` from `src/lib/emojis.ts` instead of hard-coding emoji in commands, embeds, guards, and API messages.
+
+`progressBar.empty` / `filled` / `indicator` feed the `/nowplaying` progress bar. The template uses the Unicode fallbacks (`▰` / `▱` / `🔘`); the local config can point them at the uploaded `BAR_EMPTY` / `BAR_FILLED` emoji. `BAR_EMPTY` and `BAR_FILLED` are no longer read from the environment.
+
+`assets/emojis/` holds the 128 × 128 PNG exports plus the animated `nowplaying.gif`; `preview.png` is a contact sheet. Discord caps an emoji at 128 × 128 and 256 KB, so keep the GIF under that when regenerating it.
+
 Useful scripts from `package.json`:
 
 - `yarn dev` — start CommandKit development mode (vendors the Activity SDK first).

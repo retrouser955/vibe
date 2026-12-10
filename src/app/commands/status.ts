@@ -1,4 +1,5 @@
 import { player } from "@/createPlayer.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { Colors, EmbedBuilder } from "discord.js";
 import { cpus, freemem, totalmem } from "node:os";
@@ -131,15 +132,15 @@ export default async function status({ interaction }: ChatInputCommandContext) {
 		remedia.memory === null ? "Unavailable" : `${formatBytes(remedia.memory)}${scope}`;
 
 	const embed = new EmbedBuilder()
-		.setTitle("📊 Status")
+		.setTitle(`${emojis.status} Status`)
 		.setColor(Colors.Blue)
 		.addFields(
 			{
-				name: "🌐 Total Stats",
+				name: `${emojis.web} Total Stats`,
 				value: `**CPU:** ${system.cpu}\n**RAM:** ${system.ram}`,
 			},
 			{
-				name: "🎶 Remdia Stats",
+				name: `${emojis.activity} Remdia Stats`,
 				value: `**CPU:** ${remediaCpu}\n**RAM:** ${remediaRam}`,
 			},
 		);

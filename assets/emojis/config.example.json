@@ -1,0 +1,29 @@
+{
+	"emojis": {
+		"play": "▶️",
+		"pause": "⏸️",
+		"skip": "⏭️",
+		"previous": "⏮️",
+		"stop": "⏹️",
+		"queue": "📋",
+		"nowplaying": "🎵",
+		"lyrics": "📝",
+		"volume": "🔊",
+		"mute": "🔇",
+		"filter": "🎧",
+		"search": "🔍",
+		"web": "🌐",
+		"activity": "✨",
+		"status": "📊",
+		"music": "🎶",
+		"success": "✅",
+		"error": "❎",
+		"warning": "⚠️",
+		"info": "ℹ️"
+	},
+	"progressBar": {
+		"empty": "▱",
+		"filled": "▰",
+		"indicator": "🔘"
+	}
+}

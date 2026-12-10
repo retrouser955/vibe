@@ -1,4 +1,5 @@
 import { createMusicEmbed } from "@/lib/embeds.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { MessageFlags } from "discord.js";
@@ -13,13 +14,13 @@ export default async function pause({ interaction }: ChatInputCommandContext) {
 
 	if (!track)
 		return void interaction.reply({
-			content: "❎ | There are no tracks playing",
+			content: `${emojis.error} | There are no tracks playing`,
 			flags: MessageFlags.Ephemeral,
 		});
 
 	if (queue.node.isPaused())
 		return void interaction.reply({
-			content: "❎ | The queue is already paused",
+			content: `${emojis.warning} | The queue is already paused`,
 			flags: MessageFlags.Ephemeral,
 		});
 
@@ -28,6 +29,6 @@ export default async function pause({ interaction }: ChatInputCommandContext) {
 	await queue.node.pause();
 
 	await interaction.followUp({
-		embeds: [createMusicEmbed(track, undefined, "Paused the current track.")],
+		embeds: [createMusicEmbed(track, undefined, `${emojis.pause} Paused the current track.`)],
 	});
 }

@@ -1,12 +1,13 @@
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { createWebURL } from "@/lib/web.ts";
 import { generateJWT } from "@/web/createSecureToken.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { Colors, EmbedBuilder, MessageFlags } from "discord.js";
 
 $: SlashCommand("Get a live dashboard URL for yourself.");
-export default function web({ interaction }: ChatInputCommandContext) {
-	const canProceed = guardMusicCommand(interaction, true);
+export default async function web({ interaction }: ChatInputCommandContext) {
+	const canProceed = await guardMusicCommand(interaction, true);
 
 	if (!canProceed) return;
 
@@ -16,7 +17,7 @@ export default function web({ interaction }: ChatInputCommandContext) {
 
 	const siteEmbed = new EmbedBuilder()
 		.setDescription(
-			`**Website URL created**\nPlease click [this link](${siteUrl}) to see the dashboard`,
+			`${emojis.web} **Website URL created**\nPlease click [this link](${siteUrl}) to see the dashboard`,
 		)
 		.setFooter({ text: "Do not share this link with anyone." })
 		.setColor(Colors.Blue);

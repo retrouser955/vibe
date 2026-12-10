@@ -1,4 +1,5 @@
 import { player } from "@/createPlayer.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { Colors } from "discord.js";
@@ -13,7 +14,7 @@ export default async function stop({ interaction }: ChatInputCommandContext) {
 	void interaction.reply({
 		embeds: [
 			{
-				description: `**Stopped the Queue in the current guild**`,
+				description: `${emojis.stop} **Stopped the Queue in the current guild**`,
 				color: Colors.Blue,
 				footer: {
 					text: "why u bully me? :(",

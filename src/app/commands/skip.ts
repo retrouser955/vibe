@@ -1,4 +1,5 @@
 import { createMusicEmbed } from "@/lib/embeds.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { MessageFlags } from "discord.js";
@@ -13,7 +14,7 @@ export default async function skip({ interaction }: ChatInputCommandContext) {
 
 	if (!track)
 		return void interaction.reply({
-			content: "❎ | There are no tracks playing",
+			content: `${emojis.error} | There are no tracks playing`,
 			flags: MessageFlags.Ephemeral,
 		});
 
@@ -22,6 +23,6 @@ export default async function skip({ interaction }: ChatInputCommandContext) {
 	await queue.skip();
 
 	await interaction.followUp({
-		embeds: [createMusicEmbed(track, undefined, "Skipped the current track.")],
+		embeds: [createMusicEmbed(track, undefined, `${emojis.skip} Skipped the current track.`)],
 	});
 }

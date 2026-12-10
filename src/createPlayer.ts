@@ -10,6 +10,7 @@ import { io } from "@/server/socket.ts";
 import { Colors } from "discord.js";
 import { QueueMetadata } from "./lib/types.ts";
 import { createMusicEmbed } from "./lib/embeds.ts";
+import { emojis } from "./lib/emojis.ts";
 import { buildNowPlayingImage } from "./lib/nowPlayingImage.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
 import { DeezerExtractor } from "discord-player-deezer";
@@ -155,7 +156,7 @@ player.events.on("emptyQueue", (queue) => {
 		?.send({
 			embeds: [
 				{
-					title: "Queue has finished!",
+					title: `${emojis.stop} Queue has finished!`,
 					description: `The queue in ${guild ? `**${guild.name}**` : "the current guild"} has finished! Disconnecting...`,
 					color: Colors.Blue,
 				},

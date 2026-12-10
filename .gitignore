@@ -38,5 +38,8 @@ lerna-debug.log*
 # local now-playing card renders (see scripts/render-preview.ts)
 preview
 
+# per-instance emoji config (copy assets/emojis/config.example.json)
+/assets/emojis/config.json
+
 # generated browser SDK (see scripts/vendor-sdk.mjs)
 public/vendor

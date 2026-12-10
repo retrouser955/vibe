@@ -4,6 +4,7 @@ import { authenticateJWT } from "./authenticateJWT.ts";
 import { player } from "@/createPlayer.ts";
 import { QueueMetadata } from "@/lib/types.ts";
 import { createAudioFilterEmbed, createMusicEmbed, createVolumeEmbed } from "@/lib/embeds.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { Colors, EmbedBuilder } from "discord.js";
 import {
 	FILTERS_OFF,
@@ -44,7 +45,7 @@ api.post("/queue", authenticateJWT, async (req, res) => {
 	queue.play(deserializedTrack);
 
 	const embed = createMusicEmbed(deserializedTrack, queue);
-	embed.setDescription(`${embed.data.description}\n-# Queued by <@${user}> via 🌐`);
+	embed.setDescription(`${embed.data.description}\n-# Queued by <@${user}> via ${emojis.web}`);
 
 	queue.metadata.channel.send({
 		embeds: [embed],
@@ -72,6 +73,7 @@ api.post("/queue/toggle-pause", authenticateJWT, async (_, res) => {
 
 	const isPaused = queue.node.isPaused();
 	const playbackState = isPaused ? "resumed" : "paused";
+	const stateEmoji = isPaused ? emojis.play : emojis.pause;
 
 	if (isPaused) {
 		queue.node.resume();
@@ -79,8 +81,14 @@ api.post("/queue/toggle-pause", authenticateJWT, async (_, res) => {
 		queue.node.pause();
 	}
 
-	const embed = createMusicEmbed(track, queue, `The current track was ${playbackState}.`);
-	embed.setDescription(`${embed.data.description}\n-# ${playbackState} by <@${user}> via 🌐`);
+	const embed = createMusicEmbed(
+		track,
+		queue,
+		`${stateEmoji} The current track was ${playbackState}.`,
+	);
+	embed.setDescription(
+		`${embed.data.description}\n-# ${playbackState} by <@${user}> via ${emojis.web}`,
+	);
 
 	queue.metadata.channel.send({
 		embeds: [embed],
@@ -108,8 +116,8 @@ api.post("/queue/skip", authenticateJWT, async (_, res) => {
 
 	await queue.skip();
 
-	const embed = createMusicEmbed(track, queue, "The current track was skipped.");
-	embed.setDescription(`${embed.data.description}\n-# Skipped by <@${user}> via 🌐`);
+	const embed = createMusicEmbed(track, queue, `${emojis.skip} The current track was skipped.`);
+	embed.setDescription(`${embed.data.description}\n-# Skipped by <@${user}> via ${emojis.web}`);
 
 	queue.metadata.channel.send({
 		embeds: [embed],
@@ -146,7 +154,7 @@ api.post("/queue/volume", authenticateJWT, async (req, res) => {
 	const volume = await queue.node.setVolume(Math.round(rawVolume));
 
 	const embed = createVolumeEmbed(volume);
-	embed.setDescription(`${embed.data.description}\n-# Changed by <@${user}> via 🌐`);
+	embed.setDescription(`${embed.data.description}\n-# Changed by <@${user}> via ${emojis.web}`);
 
 	await queue.metadata.channel.send({
 		embeds: [embed],
@@ -193,7 +201,7 @@ api.post("/queue/filters", authenticateJWT, async (req, res) => {
 	}
 
 	const embed = createAudioFilterEmbed(queue);
-	embed.setDescription(`${embed.data.description}\n-# Toggled by <@${user}> via 🌐`);
+	embed.setDescription(`${embed.data.description}\n-# Toggled by <@${user}> via ${emojis.web}`);
 
 	await channel.send({
 		embeds: [embed],
@@ -217,9 +225,9 @@ api.post("/queue/stop", authenticateJWT, async (_, res) => {
 	await player.deleteQueue(queue.guildId);
 
 	const embed = new EmbedBuilder()
-		.setTitle("Queue was stopped")
+		.setTitle(`${emojis.stop} Queue was stopped`)
 		.setDescription(
-			`The queue in the current guild was stopped.\n-# Stopped by <@${user}> via 🌐`,
+			`The queue in the current guild was stopped.\n-# Stopped by <@${user}> via ${emojis.web}`,
 		)
 		.setColor(Colors.Blue);
 

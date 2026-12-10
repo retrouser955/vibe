@@ -3,6 +3,7 @@ import { ApplicationCommandOptionType, Colors, EmbedBuilder } from "discord.js";
 import { player } from "../../createPlayer.ts";
 import { QueueMetadata } from "@/lib/types.ts";
 import { createMusicEmbed } from "@/lib/embeds.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
 import { withVoiceConnectRetry } from "@/lib/voiceRetry.ts";
 import { TrackRequester } from "discord-player";
@@ -24,7 +25,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 			return await withVoiceConnectRetry(run);
 		} catch (error) {
 			Logger.error(`Playback could not start: ${error}`);
-			
+
 			try {
 				await player.deleteQueue(channel.guildId);
 			} catch (cleanupError) {
@@ -42,13 +43,13 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 				new EmbedBuilder()
 					.setColor(Colors.Red)
 					.setDescription(
-						"Could not connect to the voice channel. Please try again in a moment.",
+						`${emojis.error} Could not connect to the voice channel. Please try again in a moment.`,
 					),
 			],
 		});
 	}
 
-	await interaction.reply(`🔃 | Searching for track \`${query}\``);
+	await interaction.reply(`${emojis.search} | Searching for track \`${query}\``);
 
 	const searchResult = await player.search(query, {
 		// safe. discord-player just assigns it anyways
@@ -63,7 +64,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 				content: "",
 				embeds: [
 					new EmbedBuilder()
-						.setDescription("This playlist appears to be empty")
+						.setDescription(`${emojis.error} This playlist appears to be empty`)
 						.setColor(Colors.Red),
 				],
 			});
@@ -73,7 +74,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 			.join("\n");
 
 		const plEmbed = new EmbedBuilder()
-			.setTitle("Loading Playlist")
+			.setTitle(`${emojis.queue} Loading Playlist`)
 			.setDescription(`**${pl.title}**\n${tenTracks}`)
 			.setColor(Colors.Blue)
 			.setThumbnail(pl.thumbnail ?? pl.tracks[0]?.thumbnail ?? null);
@@ -105,7 +106,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 			queue.tracks.add(pl.tracks.slice(1));
 		}
 
-		plEmbed.setTitle("Loaded playlist");
+		plEmbed.setTitle(`${emojis.success} Loaded playlist`);
 
 		await interaction.editReply({
 			embeds: [plEmbed],
@@ -118,7 +119,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 
 	if (!track) {
 		return void interaction.editReply(
-			"❎ | No track with the matching query found. Please refine your query",
+			`${emojis.error} | No track with the matching query found. Please refine your query`,
 		);
 	}
 
@@ -128,7 +129,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 		`**Artist**: \`${track.author}\``;
 
 	const container = new EmbedBuilder()
-		.setTitle("A track is being loaded!")
+		.setTitle(`${emojis.music} A track is being loaded!`)
 		.setDescription(displayText)
 		.setThumbnail(track.thumbnail)
 		.setColor(Colors.Blue);

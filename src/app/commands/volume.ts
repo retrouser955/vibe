@@ -1,4 +1,5 @@
 import { createVolumeEmbed } from "@/lib/embeds.ts";
+import { emojis } from "@/lib/emojis.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
 import { ChatInputCommandContext } from "commandkit";
 import { ApplicationCommandOptionType, MessageFlags } from "discord.js";
@@ -19,14 +20,14 @@ export default async function volume({ interaction }: ChatInputCommandContext) {
 
 	if (!queue.currentTrack)
 		return void interaction.reply({
-			content: "❎ | There are no tracks playing",
+			content: `${emojis.error} | There are no tracks playing`,
 			flags: MessageFlags.Ephemeral,
 		});
 
 	const currentVolume = queue.node.volume;
 	if (currentVolume === level)
 		return void interaction.reply({
-			content: `❎ | The volume is already set to **${level}%**`,
+			content: `${emojis.warning} | The volume is already set to **${level}%**`,
 			flags: MessageFlags.Ephemeral,
 		});
 
