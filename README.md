@@ -123,7 +123,9 @@ Stops and destroys the current queue for the guild. Requires an existing queue a
 
 ### `/status`
 
-Reports CPU and RAM usage for the host and for the Remedia playback engine. It does not require a queue or a voice channel. The host CPU figure samples a quarter second of CPU time; the Remedia figures come from `player.nodeSnapshots` and the command waits up to a few seconds for the native collector's first CPU sample.
+Reports CPU and RAM usage for the host and for the Remedia playback engine. It does not require a queue or a voice channel. The host CPU figure samples a quarter second of CPU time. The Remedia figures come from `player.nodeSnapshots`, and the command waits up to a few seconds for the native collector's first CPU sample.
+
+Because the default Remedia node is embedded in the bot process, its CPU and RAM are **process-wide**: the RAM figure is the bot's RSS (commonly a few hundred MB once Discord.js and the extractors are loaded), not just audio buffers. The embed labels this with "(whole process)" and a footer note. A remote node would report its own process instead.
 
 ## Dashboard
 

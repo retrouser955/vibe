@@ -23,7 +23,7 @@
 		"@discord-player/plugin-host": "^8.0.0-dev.15",
 		"@discord/embedded-app-sdk": "^2.5.0",
 		"@napi-rs/canvas": "1.1.0",
-		"@remedia/node": "^0.5.0",
+		"@remedia/node": "^0.5.1",
 		"bgutils-js": "^4.0.3",
 		"commandkit": "^1.2.6",
 		"discord-player": "^8.0.0-dev.15",

@@ -748,89 +748,89 @@
   dependencies:
     ws "^8.22.1"
 
-"@remedia/node-android-arm-eabi@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm-eabi/-/node-android-arm-eabi-0.5.0.tgz#ea2236f49bf0962c1fba912781470161e46eb9ca"
-  integrity sha512-40OekLsSLgus1vk9V2ZhBazjAD/EaPIzb1T0FEa2oq/icFN+hXFWYBAHLlFxhs4qy5x9zWYBhHf+0VOGWJmvDQ==
+"@remedia/node-android-arm-eabi@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm-eabi/-/node-android-arm-eabi-0.5.1.tgz#602a46902715c52a693e7affd7c8e852b0301a18"
+  integrity sha512-5fqD3DJwvQirwZf23ojIlDjWL6dBdfFaFMLoeO454tHc8JPvEDigo6jXKZBPkN//bZw2aDr01gnOFJwjCNN+dw==
 
-"@remedia/node-android-arm64@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm64/-/node-android-arm64-0.5.0.tgz#82ca366367cf9921e07bce1743748ff4c86e8bdc"
-  integrity sha512-GkT+Bm6mUTRADjXFyMXf40qthmBfSYB8CtuEfw/cu0jNj7X58G6szDLhJZH7ZYAGqYD8E7/OL8xoibsdo4qMaA==
+"@remedia/node-android-arm64@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-android-arm64/-/node-android-arm64-0.5.1.tgz#22927b02d888d3a4ec551d0e9f6d445ff5a18e4a"
+  integrity sha512-xVZPoyXN8Ck5W9j2Sxxzxxa4ldgJlY6V6pj8nqC39pzyowDkkMQ1hZq2Mw89acKqoyilhAlJospfJ1sTvMxpug==
 
-"@remedia/node-darwin-arm64@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-arm64/-/node-darwin-arm64-0.5.0.tgz#61f400061c127c3e716d90c64fede7a62131b88f"
-  integrity sha512-mSP/cMscCcgRbh+jcpG1K3Rtka7Zw3RGTMmAxH7IIm26jOQRjWAR3gNgKY76WNwKgDcIrCJ0rV3QHc8TThlJNA==
+"@remedia/node-darwin-arm64@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-arm64/-/node-darwin-arm64-0.5.1.tgz#33bc244640e1fb25c969083f1990e7cf872dd150"
+  integrity sha512-3SlPNWBXljlsC3weOdb7v+7FnVnZGs/fQg0dWB14Bw9qJe8hI2lNQ/MOS1UXLqN89a8u2J4kIkShmYPD5OB/qw==
 
-"@remedia/node-darwin-x64@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-x64/-/node-darwin-x64-0.5.0.tgz#bb18cdf65528915dbdeb3e89912d958de5fd6989"
-  integrity sha512-jxNXWAax1no/52CvI0Q1XNnJ8H1XMLbIR9eM2TvjLy9jKI9N0Gzh/TutC1/7ccbxKDtVlKaraSp8N+BcKsL8xg==
+"@remedia/node-darwin-x64@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-darwin-x64/-/node-darwin-x64-0.5.1.tgz#728b9921589cb8b3bfaf34bd0ca7c2a939a5027f"
+  integrity sha512-lM1nfMEiPwMQECdrDBeevG7k+PGatF6syn3jz8TYwRYosN3DldpmtMe3Br9LKGWLIwF0KJr6V7Ja/wzqHZrQcA==
 
-"@remedia/node-freebsd-x64@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-freebsd-x64/-/node-freebsd-x64-0.5.0.tgz#7870389bc35cae57430aad561885007834943e1a"
-  integrity sha512-mw0cHCCMEoQVSO1y9Z3/yahdOBP0VQBaym3BBMc1i4UpGMArx5JGRizDz4+XTNYe2Kovup/rQxsQeEEKHlvkog==
+"@remedia/node-freebsd-x64@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-freebsd-x64/-/node-freebsd-x64-0.5.1.tgz#0d444ac494b51720ee5570b7736fca517ba0ff74"
+  integrity sha512-MIzk69WJbijI87jwQixiI3UlfCfuEUPSwT7Hs8elJkQ6twI5yhyZ2WlMZ2DJhvdYBVlFOoKJ/Vz3cV4q9kCL5Q==
 
-"@remedia/node-linux-arm-gnueabihf@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm-gnueabihf/-/node-linux-arm-gnueabihf-0.5.0.tgz#2d470581c2960292c8260aa01d7acfaa096e3a32"
-  integrity sha512-R4uXSUmaNOFPRMTZ7HZS4fHhXAV4OxzVXbOAwya24lfov0Y60gYsAbcXiKZ/etzWQ24sQ4B30v0lu60Y9iiuWQ==
+"@remedia/node-linux-arm-gnueabihf@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm-gnueabihf/-/node-linux-arm-gnueabihf-0.5.1.tgz#8a30dbcbcb2a7733f83b92634b2ded6c57aaf76c"
+  integrity sha512-ZrsDYQkIrEkMGENC8ZNlw60nsPMVH10nwhEkm8MLdOVayRjGIl8Xdm+jYVqIrd8hUihaFyi8ErlFXD0a0ysc+w==
 
-"@remedia/node-linux-arm64-gnu@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-gnu/-/node-linux-arm64-gnu-0.5.0.tgz#b4ca90cb0c5ce5898d75da50dc5759250ed65740"
-  integrity sha512-aD9iu/BG96SjbU0oDpI47jHVUvlCi2RELEYVCoMJtl8rVL94w6f92BSRRMukhUDNe8Vq30hfVcqaFYBt/k/Ujw==
+"@remedia/node-linux-arm64-gnu@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-gnu/-/node-linux-arm64-gnu-0.5.1.tgz#e7f703790c83b9677f06dfce0754bf7dccc5be1d"
+  integrity sha512-MGNK+8EoFh1bk7oYHby41wbc/ybHIkr8ynEyx9izajDhNhMlSHZLu34NsIFHBTuH5SgOGgFMP2pG4zbt8f5nsw==
 
-"@remedia/node-linux-arm64-musl@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-musl/-/node-linux-arm64-musl-0.5.0.tgz#d8b1ba4e5355bf4235c0891ba9e4e80807e1616e"
-  integrity sha512-iAWKE6n0MbASiDY7oXVNdN7OMGsAjfBomrUDM58sGSPZ9FN68bQpa2LSWsQumVslmgw9zzvBE0rJcHkU2zlk7A==
+"@remedia/node-linux-arm64-musl@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-arm64-musl/-/node-linux-arm64-musl-0.5.1.tgz#9ccef74d24548875ff177e59429d151cbacdcc16"
+  integrity sha512-UQ/wCb7wxgVmSygrGzqsdxKz+x2ulUa9pSZ7Ri6WLSh1cuIUTrosUVxctp1JY9s9UXa5NtNQCBnZerkbXznOog==
 
-"@remedia/node-linux-x64-gnu@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-gnu/-/node-linux-x64-gnu-0.5.0.tgz#348779f9c9fe0bf6fdd2e8329d023296483664f5"
-  integrity sha512-bQtVnlc+84ATrB7YUG4vLHB5noqywRE91x8ZpoQK0cXkuKcS8wxIWrQ23JcN1TW6ZK5a2g4iPYc4ikCtcQJgHA==
+"@remedia/node-linux-x64-gnu@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-gnu/-/node-linux-x64-gnu-0.5.1.tgz#e13101c4bf9791ac32ab2f4be1de1d5e476db4a4"
+  integrity sha512-3RZtKe8lCPvYVvubwyGmlblOK0KrJ77CSJC7O4pyqsyA56GkPQZe4LA6dG221jkVGj4rSwVd2+zU75mjojBZkg==
 
-"@remedia/node-linux-x64-musl@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-musl/-/node-linux-x64-musl-0.5.0.tgz#8c2bcb5621796dd881591d9541e4599e83106eb6"
-  integrity sha512-u9z2dd3j254IbQlRIJ17gHs5ZGWNQJhuyRJkNcl7CeptN1L7oBzwrGoxHsKig9VfuAaHFRlVLjVUVMmxGTjPWA==
+"@remedia/node-linux-x64-musl@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-linux-x64-musl/-/node-linux-x64-musl-0.5.1.tgz#18f8120ffb9b1a0293aced8625060dfe46e755d4"
+  integrity sha512-DIkUY1gZlPPnEEdoNhCGMK1IDZWvKqx6QAjOm/nqo0I/tkEsQZkMQ/WFJpYF40GcOQ2T/Y+C9yBLwsTzqih1pQ==
 
-"@remedia/node-win32-arm64-msvc@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-win32-arm64-msvc/-/node-win32-arm64-msvc-0.5.0.tgz#a84ccb6f6f1f09742bc3eec227c75191a1315f7b"
-  integrity sha512-S7QomCMPweNylSkQoVZ3X4oktqjaibqFsPJTkqRq/ssMoAnuDhocFxI3v44rjucViXIuS/+C9LtSTfpR6GffoQ==
+"@remedia/node-win32-arm64-msvc@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-win32-arm64-msvc/-/node-win32-arm64-msvc-0.5.1.tgz#e6561538f6cbdddaec7ab23506927ddb1c39dbaa"
+  integrity sha512-4OOy+aWWMtY7Uh2J01OrLU/1+IUF1qFzHiMFzSk1lvMjU+DHn+4qf+E7PKoOtP/DK/ZVKnithJN4qzl8vBqiqQ==
 
-"@remedia/node-win32-ia32-msvc@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-win32-ia32-msvc/-/node-win32-ia32-msvc-0.5.0.tgz#29ecdd0bd6207ea497e457d66e6498cca164ba9f"
-  integrity sha512-3CBG8fozvbdEsDs1JdTdpAfzS/pPse9Ts3sAV/Wh80+qzBcR9S2Dh+0M1Bmv/yt7MJnO6jiXWyISbX+Og00WcA==
+"@remedia/node-win32-ia32-msvc@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-win32-ia32-msvc/-/node-win32-ia32-msvc-0.5.1.tgz#40741ae6543df445093c0dbc60ec9a0c81cc8c92"
+  integrity sha512-6kgKVuVc4Gp/LghSuVPfii4NTrULQoUkmF19aoW5PbOekhoPMbHU9JBwxc+cNFOiwgCsFFr2ll5B6sWEoXjodg==
 
-"@remedia/node-win32-x64-msvc@0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node-win32-x64-msvc/-/node-win32-x64-msvc-0.5.0.tgz#436874058e947b0fd643ee4612f40770d862282e"
-  integrity sha512-NIH+qKM9Wzb9w3s0VP7KYwnUInNl5g09ZNUzNy9ieCS8WNmKuDsqcs9/yANh64C3W6qLhzeQ0GDDnd470+n7YA==
+"@remedia/node-win32-x64-msvc@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node-win32-x64-msvc/-/node-win32-x64-msvc-0.5.1.tgz#37b1c29913bc1ea504b58985f6641bea6b83ac5a"
+  integrity sha512-A2q+pTyQw0H5Y7wPDnpHr/gYNzTGUlzEcl9TknnAUbxRm5AVFxTlIPOspRQ9iYXwoqhXSTqHc/O0HDUouUYWOQ==
 
-"@remedia/node@^0.5.0":
-  version "0.5.0"
-  resolved "https://registry.yarnpkg.com/@remedia/node/-/node-0.5.0.tgz#263fe7fe19e59741f884c2c93f9d2260c25e0ed7"
-  integrity sha512-R/rZk7l1CWQggNrwliAKz4eEhCl08QlrHFYkEGqHH7XTYMN/GfJJ1hN67W2xzjZL5VCx9abq7ULYS7CPOBRlQw==
+"@remedia/node@^0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@remedia/node/-/node-0.5.1.tgz#8c12cf88cae755a93a5b41f9dd2703ba8f3df3fb"
+  integrity sha512-Cse+OSELi5mv5Fx3++IF6fLwNLJI3aQ+QA9JW63iaxStORCkKqSEtxJzKvKgUXU5HBc0lpWiIgFBxe8mg2Gnpg==
   optionalDependencies:
-    "@remedia/node-android-arm-eabi" "0.5.0"
-    "@remedia/node-android-arm64" "0.5.0"
-    "@remedia/node-darwin-arm64" "0.5.0"
-    "@remedia/node-darwin-x64" "0.5.0"
-    "@remedia/node-freebsd-x64" "0.5.0"
-    "@remedia/node-linux-arm-gnueabihf" "0.5.0"
-    "@remedia/node-linux-arm64-gnu" "0.5.0"
-    "@remedia/node-linux-arm64-musl" "0.5.0"
-    "@remedia/node-linux-x64-gnu" "0.5.0"
-    "@remedia/node-linux-x64-musl" "0.5.0"
-    "@remedia/node-win32-arm64-msvc" "0.5.0"
-    "@remedia/node-win32-ia32-msvc" "0.5.0"
-    "@remedia/node-win32-x64-msvc" "0.5.0"
+    "@remedia/node-android-arm-eabi" "0.5.1"
+    "@remedia/node-android-arm64" "0.5.1"
+    "@remedia/node-darwin-arm64" "0.5.1"
+    "@remedia/node-darwin-x64" "0.5.1"
+    "@remedia/node-freebsd-x64" "0.5.1"
+    "@remedia/node-linux-arm-gnueabihf" "0.5.1"
+    "@remedia/node-linux-arm64-gnu" "0.5.1"
+    "@remedia/node-linux-arm64-musl" "0.5.1"
+    "@remedia/node-linux-x64-gnu" "0.5.1"
+    "@remedia/node-linux-x64-musl" "0.5.1"
+    "@remedia/node-win32-arm64-msvc" "0.5.1"
+    "@remedia/node-win32-ia32-msvc" "0.5.1"
+    "@remedia/node-win32-x64-msvc" "0.5.1"
 
 "@remedia/plugin-host@0.4.0":
   version "0.4.0"

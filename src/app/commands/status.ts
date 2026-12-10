@@ -62,6 +62,8 @@ async function systemStats() {
 type RemediaStats = {
 	cpu: number | null;
 	memory: number | null;
+	/** True when the figures come from an embedded node, which shares the bot process. */
+	embedded: boolean;
 };
 
 function remediaStats(): RemediaStats {
@@ -71,10 +73,12 @@ function remediaStats(): RemediaStats {
 	let memory = 0;
 	let hasCpu = false;
 	let hasMemory = false;
+	let embedded = false;
 
 	for (const node of snapshots) {
 		const stats = node.statistics;
 		if (!stats) continue;
+		if (node.type === "embedded") embedded = true;
 
 		if (typeof stats.cpu.processPercent === "number") {
 			cpu += stats.cpu.processPercent;
@@ -93,6 +97,7 @@ function remediaStats(): RemediaStats {
 	return {
 		cpu: hasCpu ? cpu : null,
 		memory: hasMemory ? memory : null,
+		embedded,
 	};
 }
 
@@ -119,6 +124,12 @@ export default async function status({ interaction }: ChatInputCommandContext) {
 
 	const [system, remedia] = await Promise.all([systemStats(), warmedRemediaStats()]);
 
+	const scope = remedia.embedded ? " (whole process)" : "";
+	const remediaCpu =
+		remedia.cpu === null ? "Unavailable" : `${formatPercent(remedia.cpu)}${scope}`;
+	const remediaRam =
+		remedia.memory === null ? "Unavailable" : `${formatBytes(remedia.memory)}${scope}`;
+
 	const embed = new EmbedBuilder()
 		.setTitle("📊 Status")
 		.setColor(Colors.Blue)
@@ -129,11 +140,15 @@ export default async function status({ interaction }: ChatInputCommandContext) {
 			},
 			{
 				name: "🎶 Remdia Stats",
-				value:
-					`**CPU:** ${remedia.cpu === null ? "Unavailable" : formatPercent(remedia.cpu)}\n` +
-					`**RAM:** ${remedia.memory === null ? "Unavailable" : formatBytes(remedia.memory)}`,
+				value: `**CPU:** ${remediaCpu}\n**RAM:** ${remediaRam}`,
 			},
 		);
+
+	if (remedia.embedded) {
+		embed.setFooter({
+			text: "Remedia runs in the bot process, so its CPU and RAM include the whole bot.",
+		});
+	}
 
 	await interaction.editReply({ embeds: [embed] });
 }

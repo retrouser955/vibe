@@ -54,7 +54,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 }
 ```
 
-Existing commands are `/play`, `/pause`, `/resume`, `/nowplaying`, `/skip`, `/filter`, `/volume`, `/web`, `/activity`, `/queue`, `/status`, and `/stop`. Music commands use `guardMusicCommand` for voice-channel and queue checks. `/web` issues an ephemeral dashboard URL; treat its JWT as a credential. `/activity` opens the dashboard as a Discord Activity and does not require a queue or a voice channel. `/status` reports host CPU/RAM plus the playback engine's CPU/RAM from `player.nodeSnapshots`, and also needs no queue.
+Existing commands are `/play`, `/pause`, `/resume`, `/nowplaying`, `/skip`, `/filter`, `/volume`, `/web`, `/activity`, `/queue`, `/status`, and `/stop`. Music commands use `guardMusicCommand` for voice-channel and queue checks. `/web` issues an ephemeral dashboard URL; treat its JWT as a credential. `/activity` opens the dashboard as a Discord Activity and does not require a queue or a voice channel. `/status` reports host CPU/RAM plus the playback engine's CPU/RAM from `player.nodeSnapshots`, and also needs no queue. Its Remedia figures are process-wide when the node is embedded (the default), so it labels them as the whole bot process.
 
 ## HTTP API
 

@@ -23,7 +23,11 @@ export const player = new DiscordPlayer({
 		},
 	],
 	async send(guildId, payload) {
-		client.guilds.cache.get(guildId)?.shard?.send(payload);
+		const guild = await client.guilds.fetch(guildId);
+
+		if (!guild) throw new Error(`Guild ${guildId} is not cached`);
+
+		guild.shard.send(payload);
 	},
 	plugins: [lrclibPlugin()],
 	crossfade: false,

@@ -1,9 +1,10 @@
-import { ChatInputCommandContext } from "commandkit";
+import { ChatInputCommandContext, Logger } from "commandkit";
 import { ApplicationCommandOptionType, Colors, EmbedBuilder } from "discord.js";
 import { player } from "../../createPlayer.ts";
 import { QueueMetadata } from "@/lib/types.ts";
 import { createMusicEmbed } from "@/lib/embeds.ts";
 import { guardMusicCommand } from "@/lib/guardMusic.ts";
+import { withVoiceConnectRetry } from "@/lib/voiceRetry.ts";
 import { TrackRequester } from "discord-player";
 
 $: SlashCommand("Play a track depending on given name");
@@ -17,6 +18,35 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 	if (!values) return;
 
 	const { channel, textChannel } = values;
+
+	async function startPlayback<T>(run: () => Promise<T>): Promise<T | undefined> {
+		try {
+			return await withVoiceConnectRetry(run);
+		} catch (error) {
+			Logger.error(`Playback could not start: ${error}`);
+			
+			try {
+				await player.deleteQueue(channel.guildId);
+			} catch (cleanupError) {
+				Logger.error(`Could not delete the failed queue: ${cleanupError}`);
+			}
+
+			return undefined;
+		}
+	}
+
+	function replyVoiceFailure() {
+		return interaction.editReply({
+			content: "",
+			embeds: [
+				new EmbedBuilder()
+					.setColor(Colors.Red)
+					.setDescription(
+						"Could not connect to the voice channel. Please try again in a moment.",
+					),
+			],
+		});
+	}
 
 	await interaction.reply(`🔃 | Searching for track \`${query}\``);
 
@@ -58,13 +88,18 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 
 		// discord-player accepts the raw `Playlist` object but only queues its
 		// first track, so the remaining tracks are added explicitly below.
-		const { queue } = await player.play<QueueMetadata>(channel, pl.tracks[0]!, {
-			nodeOptions: {
-				metadata: {
-					channel: textChannel,
+		const started = await startPlayback(() =>
+			player.play<QueueMetadata>(channel, pl.tracks[0]!, {
+				nodeOptions: {
+					metadata: {
+						channel: textChannel,
+					},
 				},
-			},
-		});
+			}),
+		);
+		if (!started) return void replyVoiceFailure();
+
+		const { queue } = started;
 
 		if (pl.tracks.length > 1) {
 			queue.tracks.add(pl.tracks.slice(1));
@@ -103,13 +138,16 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 		embeds: [container],
 	});
 
-	const result = await player.play<QueueMetadata>(channel, track, {
-		nodeOptions: {
-			metadata: {
-				channel: textChannel,
+	const result = await startPlayback(() =>
+		player.play<QueueMetadata>(channel, track, {
+			nodeOptions: {
+				metadata: {
+					channel: textChannel,
+				},
 			},
-		},
-	});
+		}),
+	);
+	if (!result) return void replyVoiceFailure();
 
 	if (result.playerResult) {
 		return void interaction.editReply({
