@@ -16,11 +16,14 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 		autocomplete: async ({ interaction: autocompleteInteraction }) => {
 			try {
 				const prompt = autocompleteInteraction.options.getString("query", true);
+
+				if(!prompt.trim()) return [];
+
 				const values = await player.search(prompt);
 				
 				return values.tracks.map(v => {
 					return {
-						name: v.title,
+						name: `${v.author} — ${v.title}`,
 						value: v.url
 					}
 				}).slice(0, 25);

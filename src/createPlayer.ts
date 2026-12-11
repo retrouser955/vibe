@@ -248,22 +248,24 @@ player.events.on("playerResume", (queue) => updateProgress(queue, "playerResume"
 
 client.on(Events.Raw, (payload) => player.receive(payload));
 
-if (process.env.DEEZER_ARL && process.env.DEEZER_MASTER) {
-	// Deezer is faster than the other two and help reduce the rate limit of YT
-	// prio Deezer to be executed first
-	player.extractors.register(DeezerExtractor, {
-		arl: process.env.DEEZER_ARL,
-		decryptionKey: process.env.DEEZER_MASTER,
-		priority: 2,
+if (remediaNodes()[0]?.type === "embedded") {
+	if (process.env.DEEZER_ARL && process.env.DEEZER_MASTER) {
+		// Deezer is faster than the other two and help reduce the rate limit of YT
+		// prio Deezer to be executed first
+		player.extractors.register(DeezerExtractor, {
+			arl: process.env.DEEZER_ARL,
+			decryptionKey: process.env.DEEZER_MASTER,
+			priority: 2,
+		});
+	}
+	// @ts-ignore
+	player.extractors.register(SpotifyExtractor);
+	// @ts-ignore
+	player.extractors.register(YoutubeExtractor, {
+		bridge: {
+			from: "yt-music",
+			// @ts-ignore
+			createQuery: (track) => `${track.title} by ${track.author}`,
+		},
 	});
 }
-// @ts-ignore
-player.extractors.register(SpotifyExtractor);
-// @ts-ignore
-player.extractors.register(YoutubeExtractor, {
-	bridge: {
-		from: "yt-music",
-		// @ts-ignore
-		createQuery: (track) => `${track.title} by ${track.author}`,
-	},
-});

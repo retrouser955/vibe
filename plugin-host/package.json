@@ -9,18 +9,20 @@
 	},
 	"scripts": {
 		"start": "node index.mjs",
-		"dev": "node --watch index.mjs"
+		"dev": "node --watch index.mjs",
+		"probe": "node probe.mjs"
 	},
 	"dependencies": {
 		"@discord-player/plugin-host": "8.0.0-dev.15",
 		"@remedia/plugin-host": "0.4.0",
-		"bgutils-js": "^4.0.3",
+		"bgutils-js": "4.0.3",
 		"discord-player": "8.0.0-dev.15",
-		"discord-player-deezer": "^3.0.0",
-		"discord-player-spotify": "^1.1.9",
-		"discord-player-youtubei": "^3.1.3",
-		"googlevideo": "^5.0.1",
-		"simple-ytdl-core": "^1.2.4",
-		"undici": "^6.29.1"
+		"discord-player-deezer": "3.0.0",
+		"discord-player-spotify": "1.1.9",
+		"discord-player-youtubei": "3.1.3",
+		"googlevideo": "5.0.1",
+		"simple-ytdl-core": "1.2.4",
+		"undici": "6.29.1",
+		"youtubei.js": "18.3.0"
 	}
 }

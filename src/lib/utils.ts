@@ -141,7 +141,9 @@ export function getYouTubeVideoId(track: { id?: string; url?: string }) {
 export async function getVideoAnimatedThumbnail(
 	query: ThumbnailQuery,
 ): Promise<string | undefined> {
-	const tube = await getInnertube();
+	// {} does nothing if youtubei is registered internally. it bypasses the extractor cookie is not defined error
+	// TODO: fix upstream on discord-player-youtubei
+	const tube = await getInnertube({});
 	const results = await tube.search(query.term ?? `${query.title} by ${query.author}`, {
 		type: "video",
 	});

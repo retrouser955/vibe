@@ -6,6 +6,7 @@ import { createNodeMiddleware } from "@remedia/plugin-host/node";
 import { DeezerExtractor } from "discord-player-deezer";
 import { SpotifyExtractor } from "discord-player-spotify";
 import { YoutubeExtractor } from "discord-player-youtubei";
+import { ProxyAgent } from "undici";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -38,6 +39,11 @@ const sourceHost = createSourcePluginHost({
 	hostId,
 	publicUrl,
 	token,
+	onError: (error) => {
+		// The default is console.error; keep it explicit so media/grant failures
+		// show the underlying cause instead of only Remedia's error_kind.
+		console.error("Source host error:", error);
+	},
 });
 
 // Match the bot's extractor order: Deezer first when configured, then Spotify,
@@ -60,9 +66,15 @@ await sourceHost.extractors.register(SpotifyExtractor, {
 	...(process.env["SPOTIFY_MARKET"] ? { market: process.env["SPOTIFY_MARKET"] } : {}),
 });
 
+const youtubeProxy = process.env["YOUTUBE_PROXY"];
+
 await sourceHost.extractors.register(YoutubeExtractor, {
+	...(process.env["YOUTUBE_COOKIE"] ? { cookie: process.env["YOUTUBE_COOKIE"] } : {}),
+	...(youtubeProxy ? { proxy: new ProxyAgent(youtubeProxy) } : {}),
 	bridge: {
-		from: "yt-music",
+		// YouTube Music can return no results on some datacenter IPs; set
+		// YOUTUBE_BRIDGE_FROM=youtube to use the regular YouTube search instead.
+		from: process.env["YOUTUBE_BRIDGE_FROM"] === "youtube" ? "youtube" : "yt-music",
 		createQuery: (track) => `${track.title} by ${track.author}`,
 	},
 });

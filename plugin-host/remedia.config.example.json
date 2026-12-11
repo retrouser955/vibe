@@ -2,10 +2,9 @@
 	"pluginHosts": [
 		{
 			"id": "sources-1",
-			"endpoint": "http://127.0.0.1:8080",
+			"url": "http://127.0.0.1:8080",
+			"allowHttp": true,
 			"auth": { "type": "bearer", "token": "env('SOURCE_TOKEN')" },
-			"allowInsecureHttp": true,
-			"allowPrivateNetwork": true,
 			"operations": [
 				{ "pluginId": "discord-player.source", "operation": "source.search" },
 				{ "pluginId": "discord-player.source", "operation": "source.related" },
