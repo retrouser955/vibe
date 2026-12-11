@@ -23,7 +23,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 						name: v.title,
 						value: v.url
 					}
-				})
+				}).slice(0, 25);
 			} catch {
 				return [];
 			}
