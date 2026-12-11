@@ -22,6 +22,7 @@ import { resolveRequester } from "./lib/nowPlayingRequester.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
 import { DeezerExtractor } from "discord-player-deezer";
 import { getVideoAnimatedThumbnail, getYouTubeVideoId } from "./lib/utils.ts";
+import { searchBestLyrics } from "./lib/lyrics.ts";
 
 /**
  * Runs audio on a remote `remedia-server` only when the URL and both Basic-auth
@@ -148,7 +149,7 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 		},
 	);
 
-	const lyrics = (await player.lyrics.search(track)).at(0);
+	const lyrics = await searchBestLyrics(player, track);
 	if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
 
 	if (lyrics?.synced) {

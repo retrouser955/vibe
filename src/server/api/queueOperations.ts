@@ -3,6 +3,7 @@ import { api } from "./router.ts";
 import { authenticateJWT } from "./authenticateJWT.ts";
 import { player } from "@/createPlayer.ts";
 import { QueueMetadata } from "@/lib/types.ts";
+import { searchBestLyrics } from "@/lib/lyrics.ts";
 import { createAudioFilterEmbed, createMusicEmbed, createVolumeEmbed } from "@/lib/embeds.ts";
 import { emojis } from "@/lib/emojis.ts";
 import { Colors, EmbedBuilder } from "discord.js";
@@ -264,8 +265,7 @@ api.get("/queue/lyrics", authenticateJWT, async (_, res) => {
 			message: "Invalid queue state",
 		});
 
-	const lyricsRes = await player.lyrics.search(track);
-	const lyrics = lyricsRes.at(0);
+	const lyrics = await searchBestLyrics(player, track);
 
 	if (!lyrics)
 		return res.status(404).json({

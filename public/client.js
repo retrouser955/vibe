@@ -297,9 +297,11 @@ function elapsedMs() {
 function presenceAssets(thumbnail, title) {
 	// Discord renders `large_text` as the last line of a Listening card even
 	// though it doubles as the large image's hover text, so it carries the
-	// server name.
+	// server name. `small_text` covers clients that put the badge's tooltip on
+	// that line instead.
+	const serverName = clip(state.guildName, PRESENCE_TEXT_MAX);
 	const assets = {
-		large_text: clip(state.guildName || title || "Now playing", PRESENCE_TEXT_MAX),
+		large_text: serverName || clip(title || "Now playing", PRESENCE_TEXT_MAX),
 	};
 
 	if (typeof thumbnail === "string" && thumbnail) {
@@ -320,6 +322,7 @@ function presenceAssets(thumbnail, title) {
 
 	if (typeof state.guildIconURL === "string" && state.guildIconURL.length <= PRESENCE_URL_MAX) {
 		assets.small_image = state.guildIconURL;
+		if (serverName) assets.small_text = serverName;
 	}
 
 	return assets;
@@ -327,11 +330,11 @@ function presenceAssets(thumbnail, title) {
 
 function presenceTimestamps(data) {
 	const now = Date.now();
-	const total = Math.max(0, Number(state.totalMs) || Number(data?.durationMS) || 0);
+	const total = Number(state.totalMs) || Number(data?.durationMS) || 0;
 	const start = Math.max(0, Math.floor((now - elapsedMs()) / 1000));
 	const timestamps = { start };
 
-	if (total > 0) {
+	if (Number.isFinite(total) && total > 0) {
 		// Clamp so a track that is already past its duration cannot produce an
 		// end instant in the past.
 		timestamps.end = Math.max(start + Math.round(total / 1000), Math.floor(now / 1000) + 1);
@@ -341,6 +344,41 @@ function presenceTimestamps(data) {
 }
 
 let presenceSignature = "";
+
+let presenceTimer = null;
+
+// Discord applies SET_ACTIVITY before the Embedded App SDK validates the reply,
+// so a reply-schema error is not fatal. Only an authenticated-scope rejection
+// should stop this session from sending further updates.
+function presenceStopCode(error) {
+	const code = error?.code ?? error?.data?.code;
+	return code === 4006 || code === 4007;
+}
+
+let presenceLogged = false;
+
+function pushPresence(activity) {
+	if (!presenceLogged) {
+		presenceLogged = true;
+		// Proves the Activity is running the current client bundle and shows the
+		// exact payload Discord receives.
+		console.info("[activity] rich presence", activity);
+	}
+
+	discordSdk.commands.setActivity({ activity }).catch((error) => {
+		console.error("[activity] could not set rich presence", error, activity);
+		presenceSignature = "";
+		if (presenceStopCode(error)) state.presenceFailed = true;
+	});
+}
+
+function schedulePresenceRefresh() {
+	if (presenceTimer !== null) clearTimeout(presenceTimer);
+	presenceTimer = setTimeout(() => {
+		presenceTimer = null;
+		syncPresence();
+	}, 1500);
+}
 
 // Listening presence for the current viewer. Discord renders a live progress bar
 // from timestamps.start and timestamps.end, so the playback position becomes the
@@ -364,11 +402,7 @@ function syncPresence() {
 	if (signature === presenceSignature) return;
 	presenceSignature = signature;
 
-	discordSdk.commands.setActivity({ activity }).catch((error) => {
-		// A 4006 error means the scope was not granted; stop retrying this session.
-		console.error("[activity] could not set rich presence", error);
-		state.presenceFailed = true;
-	});
+	pushPresence(activity);
 }
 
 /* ----------------------------------------------------------------- helpers */
@@ -483,9 +517,11 @@ async function loadMeta() {
 		state.guildName = typeof guild.name === "string" ? guild.name : "";
 		state.guildIconURL = typeof guild.guildIconURL === "string" ? guild.guildIconURL : null;
 		if (!state.current) setFavicon(null);
-		// The guild name and icon feed the rich presence, so refresh it once the
-		// metadata arrives after a track.
+		// The guild name and icon feed the rich presence. The first track update
+		// may have gone out before this metadata arrived, and Discord rate-limits
+		// bursts of SET_ACTIVITY, so refresh again just after the burst settles.
 		syncPresence();
+		schedulePresenceRefresh();
 	} catch (error) {
 		if (error.status !== 401) toast("Could not load your Discord profile.");
 	}

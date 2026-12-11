@@ -42,7 +42,7 @@ function extractThumbnail(rich: unknown): string | undefined {
 	return best?.url;
 }
 
-function normalizeName(value: string) {
+export function normalizeName(value: string) {
 	return value
 		.toLowerCase()
 		.replace(/vevo$/, "")
@@ -51,7 +51,7 @@ function normalizeName(value: string) {
 		.replace(/[^a-z0-9]+/g, "");
 }
 
-function normalizeTitle(value: string) {
+export function normalizeTitle(value: string) {
 	return value
 		.toLowerCase()
 		.replace(/\([^)]*\)|\[[^\]]*\]/g, " ")

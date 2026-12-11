@@ -33,8 +33,18 @@ export function startServer() {
 	// Serve the plain HTML dashboard after the API. The /web command links to
 	// /dashboard?session=<jwt>, so both mounts are needed for the app and assets.
 	const publicDir = join(process.cwd(), "public");
-	app.use(express.static(publicDir));
-	app.use("/dashboard", express.static(publicDir));
+	// Dashboard code changes must reach an already-open Activity. The Discord
+	// proxy sits in front of this server, so serve the app shell and its code
+	// without browser or proxy caching.
+	const dashboardStatic = express.static(publicDir, {
+		setHeaders: (res, path) => {
+			if (/(?:index\.html|client\.js|index\.css)$/.test(path)) {
+				res.setHeader("Cache-Control", "no-store");
+			}
+		},
+	});
+	app.use(dashboardStatic);
+	app.use("/dashboard", dashboardStatic);
 
 	httpServer = createServer(app);
 	io.attach(httpServer);

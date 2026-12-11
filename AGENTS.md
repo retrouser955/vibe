@@ -11,7 +11,7 @@ Use this document as a source of verified project conventions when changing this
 - `src/server/api/authenticateJWT.ts` validates the bearer token and sets the decoded user/guild claims on `res.locals.auth`.
 - `src/server/api/activityAuth.ts` exchanges a Discord Activity OAuth2 authorization code for a dashboard JWT after verifying guild membership; `src/server/api/config.ts` exposes the public client id the Activity boots with.
 - `src/web/createSecureToken.ts` signs and verifies dashboard JWTs. Tokens include `user` and `guild` and expire after three hours.
-- `src/lib/` contains shared queue metadata/types, command guards, embeds, filter presets, and URL utilities.
+- `src/lib/` contains shared queue metadata/types, command guards, embeds, filter presets, lyrics matching, and URL utilities.
 
 Keep module dependencies directed to avoid cycles: player code may import the standalone Socket.IO instance, but should not import `server.ts`, which imports the API routes; API route handlers may import the shared player.
 
@@ -20,7 +20,7 @@ Keep module dependencies directed to avoid cycles: player code may import the st
 - The dashboard is a plain static app in `public/` (`index.html`, `index.css`, `client.js`), served by Express at `/` and `/dashboard`. It is not a separate package and has no bundler. `scripts/vendor-sdk.mjs` copies the browser ESM build of `@discord/embedded-app-sdk` into `public/vendor/` and runs from `predev`, `prebuild`, `prestart`, and `postinstall`.
 - `client.js` loads as an ES module. It keeps the dashboard JWT in memory, strips `?session=` from the address bar, and uses the same token for HTTP and Socket.IO. Never log or persist it. In an Activity iframe it authenticates through the Embedded App SDK instead of `?session=`; see the Discord Activity section below.
 - Player controls call the `/api/queue/*` routes and stay in sync through Socket.IO events. The audio-filter panel reads `GET /api/queue/filters` and toggles presets through `POST /api/queue/filters`. The volume popover reads `GET /api/queue/volume` and sets the level through `POST /api/queue/volume`.
-- The lyrics panel sits inline beside the album art: when the current track has lyrics, the album art shifts left and large lyric text fills the right column; the art recenters when the track has none. There is no lyrics toggle. It reads `GET /api/queue/lyrics`, renders synced lines with the active line highlighted, and falls back to plain text. It advances the highlight from playback progress and `lyricsUpdate` events.
+- The lyrics panel sits inline beside the album art: when the current track has lyrics, the album art shifts left and large lyric text fills the right column; the art recenters when the track has none. There is no lyrics toggle. It reads `GET /api/queue/lyrics`, renders synced lines with the active line highlighted, and falls back to plain text. It advances the highlight from playback progress and `lyricsUpdate` events. `src/lib/lyrics.ts` ranks every search result by title/artist similarity and duration — using the final synced line when the provider omits an exact duration — and prefers synced lyrics instead of taking the provider's first result.
 - The favicon follows the playing track's thumbnail and falls back to the guild icon, then the bundled music-note icon, when nothing is playing or the image fails to load.
 
 ## Discord Activity
@@ -30,7 +30,7 @@ Keep module dependencies directed to avoid cycles: player code may import the st
 - The Activity CSP only allows Discord's own CDNs. `mediaUrl()` sends every non-Discord image through public `GET /api/thumbnail`, which relays an allow-listed image host from this server so the Activity loads it same-origin. No image URL mappings are needed.
 - The thumbnail relay validates the host, follows at most three redirects while re-checking the host, only relays `image/*` responses, and caps the body at 5 MB.
 - A `401` response inside an Activity re-runs the SDK auth flow once and reconnects the socket instead of showing the expired notice.
-- Rich Presence: `bootstrapActivity()` requests `rpc.activities.write` and falls back to the player-only scopes when it is denied. `syncPresence()` pushes a Listening activity (title in `details`, artist in `state`, the raw thumbnail as `large_image`, the guild name in `large_text` — which Discord also renders as the last text line — the guild icon as `small_image`, and `timestamps.start` plus `timestamps.end` from the playback position and track duration so Discord draws the progress bar) on track change and pause/resume, and `details: "Nothing playing"` when the queue clears. Guild metadata arriving after the track refreshes the presence. It is per-viewer and public, so only users with the Activity open are affected.
+- Rich Presence: `bootstrapActivity()` requests `rpc.activities.write` and falls back to the player-only scopes when it is denied. `syncPresence()` pushes a Listening activity (title in `details`, artist in `state`, the raw thumbnail as `large_image`, the guild name in `large_text` — which Discord also renders as the last text line — the guild icon as `small_image`, and `timestamps.start` plus `timestamps.end` from the playback position and track duration so Discord draws the progress bar) on track change and pause/resume, and `details: "Nothing playing"` when the queue clears. Guild metadata arriving after the track refreshes the presence again once the initial burst settles. A reply-schema error from the SDK is not fatal (Discord applied the activity first); only a `4006`/`4007` scope rejection stops future updates. It is per-viewer and public, so only users with the Activity open are affected.
 - The `/activity` command launches the Activity with `interaction.launchActivity()`; `/web` remains the browser flow and is unaffected.
 - `src/lib/activityEntryPoint.ts` is a CommandKit runtime plugin. CommandKit bulk-overwrites global commands, which deletes the "launch" entry point command Discord creates when Activities are enabled, so the plugin injects it into the registration payload (`type: 4`, `handler: 2`). Set `ACTIVITY_ENTRY_POINT=false` for deployments without Activities.
 
@@ -147,23 +147,23 @@ Rules worth keeping:
 
 Environment variables are documented in `.env.example`:
 
-| Variable                | Purpose                                                                                         |
-| ----------------------- | ----------------------------------------------------------------------------------------------- |
-| `TOKEN`                 | Discord bot token                                                                               |
-| `USER_ID`               | Discord bot user ID used by player initialization; also the client-id fallback for the Activity |
+| Variable                | Purpose                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `TOKEN`                 | Discord bot token                                                                                                                    |
+| `USER_ID`               | Discord bot user ID used by player initialization; also the client-id fallback for the Activity                                      |
 | `REMEDIA_URL`           | Remote `remedia-server` endpoint (`remedia://`, `remedias://`, `ws://`, or `wss://`); remote playback needs all three Remedia values |
-| `REMEDIA_USERNAME`      | HTTP Basic auth username for the remote Remedia node                                             |
-| `REMEDIA_PASSWORD`      | HTTP Basic auth password for the remote Remedia node; never log or commit it                     |
-| `PORT`                  | HTTP and Socket.IO listening port                                                               |
-| `BASE_URL`              | Public origin used to construct dashboard links                                                 |
-| `NODE_ENV`              | Runtime environment; development mode appends `:<PORT>` to `BASE_URL`                           |
-| `DASHBOARD_TOKEN`       | JWT signing/verifying secret                                                                    |
-| `DISCORD_CLIENT_ID`     | Activity OAuth2 client id; falls back to `USER_ID` when empty                                   |
-| `DISCORD_CLIENT_SECRET` | Activity OAuth2 client secret, used only by `POST /api/token`; never expose it to the browser   |
-| `DISCORD_REDIRECT_URI`  | Redirect sent during the token exchange; must match the app's first OAuth2 redirect             |
-| `ACTIVITY_ENTRY_POINT`  | Set to `false` to stop registering the "launch" entry point command when Activities are off     |
-| `FFMPEG_PATH`           | ffmpeg binary used for the now-playing card; defaults to `ffmpeg` on `PATH` (9 required)        |
-| `NOW_PLAYING_FONT_DIR`  | Directory holding the bundled Inter faces; defaults to `./assets/fonts`                         |
+| `REMEDIA_USERNAME`      | HTTP Basic auth username for the remote Remedia node                                                                                 |
+| `REMEDIA_PASSWORD`      | HTTP Basic auth password for the remote Remedia node; never log or commit it                                                         |
+| `PORT`                  | HTTP and Socket.IO listening port                                                                                                    |
+| `BASE_URL`              | Public origin used to construct dashboard links                                                                                      |
+| `NODE_ENV`              | Runtime environment; development mode appends `:<PORT>` to `BASE_URL`                                                                |
+| `DASHBOARD_TOKEN`       | JWT signing/verifying secret                                                                                                         |
+| `DISCORD_CLIENT_ID`     | Activity OAuth2 client id; falls back to `USER_ID` when empty                                                                        |
+| `DISCORD_CLIENT_SECRET` | Activity OAuth2 client secret, used only by `POST /api/token`; never expose it to the browser                                        |
+| `DISCORD_REDIRECT_URI`  | Redirect sent during the token exchange; must match the app's first OAuth2 redirect                                                  |
+| `ACTIVITY_ENTRY_POINT`  | Set to `false` to stop registering the "launch" entry point command when Activities are off                                          |
+| `FFMPEG_PATH`           | ffmpeg binary used for the now-playing card; defaults to `ffmpeg` on `PATH` (9 required)                                             |
+| `NOW_PLAYING_FONT_DIR`  | Directory holding the bundled Inter faces; defaults to `./assets/fonts`                                                              |
 
 Never commit `.env` or real credentials. The bot does not require Administrator permission. Audio runtime requirements should follow the installed Discord Player/extractor versions.
 
