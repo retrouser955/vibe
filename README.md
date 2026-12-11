@@ -74,6 +74,9 @@ Keep `.env`, bot credentials, JWT secrets, and generated links private. The link
 | ----------------------- | -------- | ------------------------------------------------------------------------------------------ |
 | `TOKEN`                 | Yes      | Discord bot token used by CommandKit/Discord.js.                                           |
 | `USER_ID`               | Yes      | Discord bot user ID, passed to Discord Player initialization.                              |
+| `REMEDIA_URL`           | No       | Remote `remedia-server` endpoint (`remedia://`, `remedias://`, `ws://`, or `wss://`).       |
+| `REMEDIA_USERNAME`      | No       | HTTP Basic auth username for the remote Remedia node.                                      |
+| `REMEDIA_PASSWORD`      | No       | HTTP Basic auth password for the remote Remedia node.                                      |
 | `PORT`                  | Yes      | Port used by the Express and Socket.IO HTTP server.                                        |
 | `BASE_URL`              | Yes      | Public origin. In development, `:<PORT>` is appended; otherwise this value is used as-is.  |
 | `NODE_ENV`              | Yes      | Use `development` locally; use a production value in deployment.                           |
@@ -86,6 +89,8 @@ Keep `.env`, bot credentials, JWT secrets, and generated links private. The link
 | `NOW_PLAYING_FONT_DIR`  | No       | Directory holding the bundled Inter faces. Defaults to `./assets/fonts`.                   |
 
 The example values (`BASE_URL=http://localhost`, `PORT=3000`) produce `http://localhost:3000` in development. In production, set `BASE_URL` to the externally reachable origin, normally using HTTPS, and proxy HTTP and WebSocket traffic to `PORT`.
+
+Set all three `REMEDIA_*` values to run audio on a separate `remedia-server`; leave any of them empty to keep the embedded engine in the bot process. Remote playback needs FFmpeg 9 on the audio host, while the now-playing card still needs it on the bot host.
 
 ## Discord commands
 

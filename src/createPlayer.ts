@@ -1,8 +1,14 @@
-import { DiscordPlayer, GuildQueueEventsMap, serialize, Track } from "discord-player";
+import {
+	DiscordPlayer,
+	GuildQueueEventsMap,
+	serialize,
+	Track,
+	type DiscordPlayerNode,
+} from "discord-player";
 import { lrclibPlugin } from "@discord-player/plugin-host";
 import client from "./app.js";
 import { YoutubeExtractor } from "discord-player-youtubei";
-import { AttachmentBuilder, EmbedBuilder, Events } from "discord.js";
+import { Events, type Message } from "discord.js";
 import { Logger } from "commandkit";
 import { SpotifyExtractor } from "discord-player-spotify";
 import { GuildQueue } from "discord-player";
@@ -11,18 +17,43 @@ import { Colors } from "discord.js";
 import { QueueMetadata } from "./lib/types.ts";
 import { createMusicEmbed } from "./lib/embeds.ts";
 import { emojis } from "./lib/emojis.ts";
-import { buildNowPlayingImage } from "./lib/nowPlayingImage.ts";
+import { startNowPlayingCard, type RunningCard } from "./lib/nowPlayingImage.ts";
+import { resolveRequester } from "./lib/nowPlayingRequester.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
 import { DeezerExtractor } from "discord-player-deezer";
 import { getVideoAnimatedThumbnail, getYouTubeVideoId } from "./lib/utils.ts";
 
+/**
+ * Runs audio on a remote `remedia-server` only when the URL and both Basic-auth
+ * values are configured; otherwise the engine stays embedded in this process.
+ */
+function remediaNodes(): DiscordPlayerNode[] {
+	const url = process.env["REMEDIA_URL"];
+	const username = process.env["REMEDIA_USERNAME"];
+	const password = process.env["REMEDIA_PASSWORD"];
+
+	if (url && username && password) {
+		return [
+			{
+				type: "remote",
+				id: "remote-1",
+				url,
+				auth: { username, password },
+			},
+		];
+	}
+
+	if (url || username || password) {
+		Logger.warn(
+			"REMEDIA_URL, REMEDIA_USERNAME, and REMEDIA_PASSWORD must all be set for a remote node; using the embedded engine.",
+		);
+	}
+
+	return [{ type: "embedded", id: "embedded-1" }];
+}
+
 export const player = new DiscordPlayer({
-	nodes: [
-		{
-			type: "embedded",
-			id: "embedded-1",
-		},
-	],
+	nodes: remediaNodes(),
 	async send(guildId, payload) {
 		const guild = await client.guilds.fetch(guildId);
 
@@ -34,24 +65,28 @@ export const player = new DiscordPlayer({
 	crossfade: false,
 });
 
-player.initialize(process.env["USER_ID"]!).then(() => {
-	Logger.info("Player has loaded");
-});
+player.initialize(process.env["USER_ID"]!).then(
+	() => {
+		Logger.info("Player has loaded");
+	},
+	(error: unknown) => {
+		Logger.error(`Could not initialize the player: ${error}`);
+	},
+);
 
 const activeLyricsRequests = new Map<string, object>();
 const activeLyricsSubscriptions = new Map<string, () => void>();
-const activeImageBuilds = new Map<string, AbortController>();
+const activeCardJobs = new Map<string, RunningCard>();
 
 player.events.on("playerStart", async (queueUntyped, track) => {
 	const queue = queueUntyped as GuildQueue<QueueMetadata>;
 	const requestToken = {};
 	activeLyricsRequests.set(queue.guildId, requestToken);
 
-	// A skip makes the previous card irrelevant; cancel its fetch/render/encode
-	// so it cannot sit in the encode slot ahead of the track now playing.
-	activeImageBuilds.get(queue.guildId)?.abort();
-	const imageAbort = new AbortController();
-	activeImageBuilds.set(queue.guildId, imageAbort);
+	// A skip makes the previous card irrelevant; cancel its worker job so it
+	// cannot sit ahead of the track now playing.
+	activeCardJobs.get(queue.guildId)?.cancel();
+	activeCardJobs.delete(queue.guildId);
 
 	io.to(`guild:${queue.guildId}`).emit("playerStart", serialize(track));
 
@@ -67,29 +102,46 @@ player.events.on("playerStart", async (queueUntyped, track) => {
 	const embed = createMusicEmbed(track, undefined, undefined, true);
 	if (animatedThumbnail) embed.setImage(animatedThumbnail);
 
+	const finishCard = async (message: Message) => {
+		if (!animatedThumbnail) return;
+		if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
+
+		const requester = await resolveRequester(track);
+		if (activeLyricsRequests.get(queue.guildId) !== requestToken) return;
+
+		const job = startNowPlayingCard({
+			messageId: message.id,
+			channelId: message.channelId,
+			key: `${track.id}:${requester?.id ?? requester?.name ?? "none"}`,
+			sourceUrl: animatedThumbnail,
+			thumbnailUrl: track.thumbnail || null,
+			color: Colors.DarkBlue,
+			content: {
+				title: track.title,
+				author: track.author,
+				duration: track.live ? "Live" : track.duration,
+			},
+			requester: requester
+				? { id: requester.id, name: requester.name, avatarURL: requester.avatarURL }
+				: null,
+		});
+
+		activeCardJobs.set(queue.guildId, job);
+		void job.done
+			.then(() => {
+				if (activeCardJobs.get(queue.guildId) === job) activeCardJobs.delete(queue.guildId);
+			})
+			.catch((error: unknown) => {
+				if (activeCardJobs.get(queue.guildId) === job) activeCardJobs.delete(queue.guildId);
+				Logger.warn(`Could not build the now-playing card: ${error}`);
+			});
+	};
+
 	queue.metadata.channel.send({ embeds: [embed] }).then(
 		(message) => {
-			if (!animatedThumbnail || imageAbort.signal.aborted) return;
-
-			void buildNowPlayingImage(track, animatedThumbnail, imageAbort.signal)
-				.then(async (image) => {
-					if (!image) return;
-					if (imageAbort.signal.aborted) return;
-					if (queue.currentTrack?.id !== track.id) return;
-
-					await message.edit({
-						embeds: [
-							new EmbedBuilder()
-								.setColor(Colors.DarkBlue)
-								.setImage(`attachment://${image.name}`),
-						],
-						files: [new AttachmentBuilder(image.buffer, { name: image.name })],
-					});
-				})
-				.catch((error: unknown) => {
-					if (imageAbort.signal.aborted) return;
-					Logger.warn(`Could not build the now-playing card: ${error}`);
-				});
+			void finishCard(message).catch((error: unknown) => {
+				Logger.warn(`Could not build the now-playing card: ${error}`);
+			});
 		},
 		(error: unknown) => {
 			Logger.error(`Could not send the now-playing embed: ${error}`);
@@ -138,8 +190,8 @@ function clearQueueState(guildId: string) {
 	activeLyricsRequests.delete(guildId);
 	activeLyricsSubscriptions.get(guildId)?.();
 	activeLyricsSubscriptions.delete(guildId);
-	activeImageBuilds.get(guildId)?.abort();
-	activeImageBuilds.delete(guildId);
+	activeCardJobs.get(guildId)?.cancel();
+	activeCardJobs.delete(guildId);
 
 	const room = io.to(`guild:${guildId}`);
 	// `queueDelete` is the general reset. `emptyQueue` is still emitted so

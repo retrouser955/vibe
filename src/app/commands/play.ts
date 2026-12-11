@@ -13,6 +13,21 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 	const query = $param(ApplicationCommandOptionType.String, {
 		required: true,
 		description: "The name of the track you want to play",
+		autocomplete: async ({ interaction: autocompleteInteraction }) => {
+			try {
+				const prompt = autocompleteInteraction.options.getString("query", true);
+				const values = await player.search(prompt);
+				
+				return values.tracks.map(v => {
+					return {
+						name: v.title,
+						value: v.url
+					}
+				})
+			} catch {
+				return [];
+			}
+		}
 	});
 
 	const values = await guardMusicCommand(interaction);

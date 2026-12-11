@@ -54,7 +54,7 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 }
 ```
 
-Existing commands are `/play`, `/pause`, `/resume`, `/nowplaying`, `/skip`, `/filter`, `/volume`, `/web`, `/activity`, `/queue`, `/status`, and `/stop`. Music commands use `guardMusicCommand` for voice-channel and queue checks. `/web` issues an ephemeral dashboard URL; treat its JWT as a credential. `/activity` opens the dashboard as a Discord Activity and does not require a queue or a voice channel. `/status` reports host CPU/RAM plus the playback engine's CPU/RAM from `player.nodeSnapshots`, and also needs no queue. Its Remedia figures are process-wide when the node is embedded (the default), so it labels them as the whole bot process.
+Existing commands are `/play`, `/pause`, `/resume`, `/nowplaying`, `/skip`, `/filter`, `/volume`, `/web`, `/activity`, `/queue`, `/status`, and `/stop`. Music commands use `guardMusicCommand` for voice-channel and queue checks. `/web` issues an ephemeral dashboard URL; treat its JWT as a credential. `/activity` opens the dashboard as a Discord Activity and does not require a queue or a voice channel. `/status` reports host CPU/RAM plus the playback engine's CPU/RAM from `player.nodeSnapshots`, and also needs no queue. Its Remedia figures are process-wide when the node is embedded (the default), so it labels them as the whole bot process; a remote node reports its own process instead.
 
 ## HTTP API
 
@@ -123,7 +123,13 @@ Use the same token for HTTP and Socket.IO. Do not log or expose dashboard URLs o
 
 1. `getVideoAnimatedThumbnail()` resolves YouTube's animated preview (`.webp`). It matches by video id when the track came from YouTube (`getYouTubeVideoId`), otherwise `pickBestVideo()` scores the search results — channel name, verified badge, "official video/audio" wording, title overlap, and duration — and rejects anything with noise keywords such as reaction, cover, remix, or unofficial. A wrong background is worse than none, so a zero score means no animated preview.
 2. `src/lib/nowPlayingCard.ts` draws the card — rounded panel, cropped thumbnail, title, duration, artist, requester avatar — with `@napi-rs/canvas`. With a `background` it also blurs and darkens that frame for the static fallback; without one it leaves the frame transparent.
-3. `src/lib/nowPlayingImage.ts` overlays that single card over the animation in one streaming ffmpeg pass and encodes `libwebp_anim`, then the message is edited to show the image through a blue embed (`attachment://`) instead of the placeholder embed. The card reaches ffmpeg as straight RGBA pixels on stdin (`getImageData` → `-f rawvideo`, repeated with the `loop` filter), not as a PNG. The background is blurred on a 320×180 proxy (so `sigma` is in proxy pixels) and upscaled once with lanczos; the card is rendered at 2× and downsampled before compositing; the encode is 4:4:4 `bgra` at q85 with `-preset drawing`, because 4:2:0 shifted the panel tint and banded the gradients.
+3. `src/lib/nowPlayingImage.ts` overlays that single card over the animation in one streaming ffmpeg pass and encodes `libwebp_anim`, then the worker edits the message to show the image through a blue embed (`attachment://`) instead of the placeholder embed. The card reaches ffmpeg as straight RGBA pixels on stdin (`getImageData` → `-f rawvideo`, repeated with the `loop` filter), not as a PNG. The background is blurred on a 320×180 proxy (so `sigma` is in proxy pixels) and upscaled once with lanczos; the card is rendered at 2× and downsampled before compositing; the encode is 4:4:4 `bgra` at q85 with `-preset drawing`, because 4:2:0 shifted the panel tint and banded the gradients.
+
+The render runs in a `worker_threads` worker so the synchronous canvas draw and the encode never touch the bot's event loop:
+
+- `src/lib/nowPlayingImage.ts` doubles as the worker entry. `startNowPlayingCard()` spawns one `Worker` from `new URL(import.meta.url)`, which resolves to the compiled sibling in both `commandkit dev` (`.commandkit/lib/`) and `commandkit build` (`dist/lib/`), so there is no extra build entry to emit.
+- The main thread sends the placeholder message, then passes `messageId`, `channelId`, and plain track metadata into the worker. The encoded image never crosses back: the worker uploads it with a multipart `PATCH /channels/{channel}/messages/{id}` using `TOKEN`, so the worker imports neither `discord.js` nor the bot's `Client`.
+- `src/lib/nowPlayingRequester.ts` resolves the requester on the main thread, where the client's user cache lives. The worker receives only an id, name, and avatar URL, and fetches the avatar image itself.
 
 Rules worth keeping:
 
@@ -133,8 +139,8 @@ Rules worth keeping:
 - ffmpeg 9 is required. It must decode animated WebP and honour `overlay`'s `shortest` option while the card input is looped; older releases (including the 7.1 package in Debian 13) never finish and the encoder grows until it runs out of memory. The clip is trimmed to four seconds with `-frames:v` rather than `-t`, because a duration limit depends on output timestamps advancing. When ffmpeg is missing or the encode fails, the module falls back to a static JPEG framed on a still of the animation (PNG only when there is no background and the frame must stay transparent).
 - The fonts come from `assets/fonts` (Inter, OFL, committed). `commandkit build` does not copy assets, so the path is resolved from `process.cwd()`, not from the bundle. Registering each face under its own family avoids relying on weight descriptors, which this canvas version ignores.
 - Requester lookups tolerate `track.requestedBy` being a `User`, a user id, or a plain object, and fall back to a placeholder avatar.
-- Finished animations are cached by track id plus requester, and the edit is skipped when `queue.currentTrack` moved on, so a `/skip` never paints the wrong track.
-- Encodes run one at a time so a burst of guilds cannot stack ffmpeg processes on a small host. A skip aborts the previous build (`AbortController`) so its fetch, render, and ffmpeg child cannot sit in the slot ahead of the current track.
+- Finished animations are cached by track id plus requester inside the worker. A new `playerStart` or a queue delete sends a `cancel` message, which aborts the in-flight fetch, render, and ffmpeg child and drops queued jobs, so a `/skip` never paints the wrong track.
+- The worker processes one card at a time, so a burst of guilds cannot stack ffmpeg processes on a small host. Because it is a separate thread, the synchronous `renderNowPlayingCardCanvas()` call and the upload no longer block the gateway, slash commands, or the dashboard.
 - `scripts/render-preview.ts` renders `preview/` without posting to Discord. It uses a synthetic source by default; `--thumbnail <path|url>` swaps in a real cover so the blur and darkening are judged against real tones.
 
 ## Configuration and commands
@@ -145,6 +151,9 @@ Environment variables are documented in `.env.example`:
 | ----------------------- | ----------------------------------------------------------------------------------------------- |
 | `TOKEN`                 | Discord bot token                                                                               |
 | `USER_ID`               | Discord bot user ID used by player initialization; also the client-id fallback for the Activity |
+| `REMEDIA_URL`           | Remote `remedia-server` endpoint (`remedia://`, `remedias://`, `ws://`, or `wss://`); remote playback needs all three Remedia values |
+| `REMEDIA_USERNAME`      | HTTP Basic auth username for the remote Remedia node                                             |
+| `REMEDIA_PASSWORD`      | HTTP Basic auth password for the remote Remedia node; never log or commit it                     |
 | `PORT`                  | HTTP and Socket.IO listening port                                                               |
 | `BASE_URL`              | Public origin used to construct dashboard links                                                 |
 | `NODE_ENV`              | Runtime environment; development mode appends `:<PORT>` to `BASE_URL`                           |

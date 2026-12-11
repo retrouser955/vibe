@@ -46,6 +46,6 @@
 		"oxlint": "^1.96.0",
 		"ts-morph": "^28.0.0",
 		"typescript": "^5.9.3",
-		"yangonkit": "^1.0.2"
+		"yangonkit": "^2.0.1"
 	}
 }

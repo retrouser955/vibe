@@ -1,12 +1,11 @@
 import { loadImage, type Canvas, type Image } from "@napi-rs/canvas";
-import type { Track } from "discord-player";
-import { User } from "discord.js";
 import { execFile, spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { constants as osConstants, setPriority, tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import client from "../app.ts";
+import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import {
 	CARD_HEIGHT,
 	CARD_WIDTH,
@@ -32,11 +31,35 @@ const BLUR_SIGMA = 3;
 const FETCH_TIMEOUT_MS = 6000;
 const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
 const CACHE_LIMIT = 6;
+const DISCORD_API = "https://discord.com/api/v10";
 
 export type RenderedImage = {
 	buffer: Buffer;
 	name: string;
 };
+
+/**
+ * Everything the worker needs to draw the card and edit the message. The
+ * message id travels with the job, and the encoded image never crosses back to
+ * the main thread: the worker uploads it itself.
+ */
+export type NowPlayingCardJob = {
+	id: string;
+	messageId: string;
+	channelId: string;
+	key: string;
+	sourceUrl: string;
+	thumbnailUrl: string | null;
+	color: number;
+	content: CardContent;
+	requester: (CardRequester & { id?: string | null }) | null;
+};
+
+type WorkerRequest = { type: "card"; job: NowPlayingCardJob } | { type: "cancel"; id: string };
+
+type WorkerResponse =
+	| { type: "done"; id: string; edited: boolean }
+	| { type: "failed"; id: string; error: string };
 
 const cache = new Map<string, RenderedImage>();
 
@@ -94,60 +117,6 @@ async function loadRemoteImage(
 	}
 }
 
-async function fetchUser(id: string) {
-	const cached = client.users.cache.get(id);
-	if (cached) return cached;
-
-	try {
-		return await client.users.fetch(id);
-	} catch {
-		return null;
-	}
-}
-
-async function resolveRequester(
-	track: Track,
-	signal?: AbortSignal,
-): Promise<{ requester: CardRequester; avatar: Image | null } | null> {
-	const requested = track.requestedBy;
-	if (!requested) return null;
-
-	let name: string | null = null;
-	let avatarURL: string | null = null;
-
-	if (requested instanceof User) {
-		name = requested.displayName ?? requested.username;
-		avatarURL = requested.displayAvatarURL({ extension: "png", size: 256, forceStatic: true });
-	} else if (typeof requested === "string") {
-		const user = await fetchUser(requested);
-		if (user) {
-			name = user.displayName ?? user.username;
-			avatarURL = user.displayAvatarURL({ extension: "png", size: 256, forceStatic: true });
-		}
-	} else {
-		if (typeof requested.username === "string" && requested.username.length > 0) {
-			name = requested.username;
-		}
-
-		if (typeof requested.id === "string" && requested.id.length > 0) {
-			const user = await fetchUser(requested.id);
-			if (user) {
-				name = user.displayName ?? user.username;
-				avatarURL = user.displayAvatarURL({
-					extension: "png",
-					size: 256,
-					forceStatic: true,
-				});
-			}
-		}
-	}
-
-	if (!name) return null;
-
-	const avatar = await loadRemoteImage(avatarURL, signal);
-	return { requester: { name, avatarURL }, avatar };
-}
-
 async function isFfmpegAvailable() {
 	if (ffmpegAvailable !== undefined) return ffmpegAvailable;
 
@@ -174,7 +143,7 @@ export type CardFrame = {
 /**
  * `getImageData` hands back unpremultiplied RGBA, which is exactly what
  * `ffmpeg -pix_fmt rgba` expects. Reading pixels costs ~1 ms; encoding the same
- * frame to PNG costs 50-100x that and blocks the event loop for the whole time.
+ * frame to PNG costs 50-100x that and blocks the thread for the whole time.
  */
 export function cardFrame(canvas: Canvas): CardFrame {
 	const context = canvas.getContext("2d");
@@ -334,85 +303,47 @@ export async function encodeAnimatedWebp(
 	}
 }
 
-function toContent(track: Track): CardContent {
-	return {
-		title: track.title,
-		author: track.author,
-		duration: track.live ? "Live" : track.duration,
-	};
-}
-
 type CardBase = Parameters<typeof renderNowPlayingCardCanvas>[0];
 
-// ffmpeg is the only CPU-heavy part left. Running one encode at a time keeps a
-// burst of guilds from stacking processes on a small host; audio stays smooth
-// and the queued cards still finish in order.
-let encodeChain: Promise<unknown> = Promise.resolve();
-
-function withEncodeSlot<T>(job: () => Promise<T>): Promise<T> {
-	const result = encodeChain.then(job, job);
-	encodeChain = result.then(
-		() => undefined,
-		() => undefined,
-	);
-	return result;
-}
-
-export function buildNowPlayingImage(
-	track: Track,
-	animatedSourceUrl: string,
-	signal?: AbortSignal,
-): Promise<RenderedImage | null> {
-	const key = `${track.id}:${requesterKey(track)}`;
-
-	const cached = cacheGet(key);
-	if (cached) return Promise.resolve(cached);
-
-	return renderNowPlayingImage(key, track, animatedSourceUrl, signal);
-}
-
 async function renderNowPlayingImage(
-	key: string,
-	track: Track,
-	animatedSourceUrl: string,
+	job: NowPlayingCardJob,
 	signal?: AbortSignal,
 ): Promise<RenderedImage | null> {
-	const [source, thumbnail, requester] = await Promise.all([
-		fetchBinary(animatedSourceUrl, signal),
-		loadRemoteImage(track.thumbnail, signal),
-		resolveRequester(track, signal),
+	const cached = cacheGet(job.key);
+	if (cached) return cached;
+
+	const [source, thumbnail, avatar] = await Promise.all([
+		fetchBinary(job.sourceUrl, signal),
+		loadRemoteImage(job.thumbnailUrl, signal),
+		loadRemoteImage(job.requester?.avatarURL ?? null, signal),
 	]);
 
 	if (signal?.aborted || !source) return null;
 
-	const content = toContent(track);
 	const base: CardBase = {
-		content,
+		content: job.content,
 		thumbnail,
-		requester: requester?.requester,
-		requesterAvatar: requester?.avatar,
+		requester: job.requester
+			? { name: job.requester.name, avatarURL: job.requester.avatarURL }
+			: null,
+		requesterAvatar: avatar,
 	};
 
 	let image: RenderedImage | null;
 
 	if (await isFfmpegAvailable()) {
 		try {
-			image = await withEncodeSlot(async () => {
-				if (signal?.aborted) return null;
+			// Another job may have rendered the same card while this one waited.
+			const cachedNow = cacheGet(job.key);
+			if (cachedNow) return cachedNow;
 
-				// Another guild may have finished the same card while this job
-				// waited for the encode slot.
-				const cached = cacheGet(key);
-				if (cached) return cached;
+			const frame = cardFrame(
+				renderNowPlayingCardCanvas({ ...base, pixelRatio: CARD_SCALE }),
+			);
+			if (signal?.aborted) return null;
 
-				const frame = cardFrame(
-					renderNowPlayingCardCanvas({ ...base, pixelRatio: CARD_SCALE }),
-				);
-				if (signal?.aborted) return null;
-
-				const buffer = await encodeAnimatedWebp(source, frame, signal);
-				return { buffer, name: "now-playing.webp" };
-			});
+			const buffer = await encodeAnimatedWebp(source, frame, signal);
+			image = { buffer, name: "now-playing.webp" };
 		} catch {
 			if (signal?.aborted) return null;
 			image = await renderStaticFallback(base, source);
@@ -423,16 +354,8 @@ async function renderNowPlayingImage(
 
 	if (!image) return null;
 
-	cacheSet(key, image);
+	cacheSet(job.key, image);
 	return image;
-}
-
-function requesterKey(track: Track) {
-	const requested = track.requestedBy;
-	if (!requested) return "none";
-	if (typeof requested === "string") return requested;
-	if (requested instanceof User) return requested.id;
-	return typeof requested.id === "string" ? requested.id : "unknown";
 }
 
 async function renderStaticFallback(base: CardBase, source: Buffer): Promise<RenderedImage> {
@@ -450,4 +373,211 @@ async function renderStaticFallback(base: CardBase, source: Buffer): Promise<Ren
 	// time PNG needs. Without one the frame must keep its transparency.
 	if (!background) return { buffer: canvas.toBuffer("image/png"), name: "now-playing.png" };
 	return { buffer: canvas.toBuffer("image/jpeg", 90), name: "now-playing.jpg" };
+}
+
+function mimeType(name: string) {
+	switch (name.slice(name.lastIndexOf("."))) {
+		case ".webp":
+			return "image/webp";
+		case ".jpg":
+		case ".jpeg":
+			return "image/jpeg";
+		default:
+			return "image/png";
+	}
+}
+
+async function editMessage(
+	job: NowPlayingCardJob,
+	image: RenderedImage,
+	token: string,
+	signal: AbortSignal,
+) {
+	const form = new FormData();
+	form.append(
+		"payload_json",
+		JSON.stringify({
+			embeds: [{ color: job.color, image: { url: `attachment://${image.name}` } }],
+			attachments: [{ id: "0" }],
+		}),
+	);
+	form.append(
+		"files[0]",
+		new Blob([new Uint8Array(image.buffer)], { type: mimeType(image.name) }),
+		image.name,
+	);
+
+	const response = await fetch(
+		`${DISCORD_API}/channels/${job.channelId}/messages/${job.messageId}`,
+		{
+			method: "PATCH",
+			headers: { Authorization: `Bot ${token}` },
+			body: form,
+			signal,
+		},
+	);
+
+	if (response.status === 404) return false;
+
+	if (!response.ok) {
+		const detail = await response.text().catch(() => "");
+		throw new Error(
+			`Discord rejected the card edit (${response.status}): ${detail.slice(0, 300)}`,
+		);
+	}
+
+	return true;
+}
+
+function runCardWorker(token: string | undefined) {
+	const port = parentPort;
+	if (!port) return;
+
+	const queue: NowPlayingCardJob[] = [];
+	const controllers = new Map<string, AbortController>();
+	let draining = false;
+
+	const reply = (message: WorkerResponse) => port.postMessage(message);
+
+	async function drain() {
+		if (draining) return;
+		draining = true;
+
+		try {
+			while (queue.length > 0) {
+				const job = queue.shift()!;
+				const controller = new AbortController();
+				controllers.set(job.id, controller);
+
+				try {
+					const image = await renderNowPlayingImage(job, controller.signal);
+					if (!image || controller.signal.aborted) {
+						reply({ type: "done", id: job.id, edited: false });
+						continue;
+					}
+
+					if (!token) throw new Error("TOKEN is not set for the card worker");
+
+					const edited = await editMessage(job, image, token, controller.signal);
+					reply({ type: "done", id: job.id, edited });
+				} catch (error) {
+					if (controller.signal.aborted) {
+						reply({ type: "done", id: job.id, edited: false });
+					} else {
+						reply({ type: "failed", id: job.id, error: String(error) });
+					}
+				} finally {
+					controllers.delete(job.id);
+				}
+			}
+		} finally {
+			draining = false;
+		}
+	}
+
+	port.on("message", (message: WorkerRequest) => {
+		if (message.type === "card") {
+			queue.push(message.job);
+			void drain();
+			return;
+		}
+
+		const controller = controllers.get(message.id);
+		if (controller) {
+			controller.abort();
+			return;
+		}
+
+		const index = queue.findIndex((job) => job.id === message.id);
+		if (index !== -1) {
+			queue.splice(index, 1);
+			reply({ type: "done", id: message.id, edited: false });
+		}
+	});
+}
+
+if (!isMainThread) {
+	const data = workerData as { token?: string } | undefined;
+	runCardWorker(data?.token);
+}
+
+type PendingCard = {
+	resolve: (result: { edited: boolean }) => void;
+	reject: (error: Error) => void;
+};
+
+export type RunningCard = {
+	id: string;
+	cancel: () => void;
+	done: Promise<{ edited: boolean }>;
+};
+
+let worker: Worker | undefined;
+const pending = new Map<string, PendingCard>();
+
+function failPending(error: Error) {
+	for (const [, entry] of pending) entry.reject(error);
+	pending.clear();
+}
+
+function ensureWorker(): Worker {
+	if (worker) return worker;
+
+	const instance = new Worker(new URL(import.meta.url), {
+		workerData: { token: process.env["TOKEN"] },
+	});
+
+	instance.on("message", (message: WorkerResponse) => {
+		const entry = pending.get(message.id);
+		if (!entry) return;
+		pending.delete(message.id);
+
+		if (message.type === "done") entry.resolve({ edited: message.edited });
+		else entry.reject(new Error(message.error));
+	});
+
+	instance.on("error", (error) => {
+		failPending(error instanceof Error ? error : new Error(String(error)));
+		if (worker === instance) worker = undefined;
+	});
+
+	instance.on("exit", (code) => {
+		if (worker === instance) worker = undefined;
+		if (code !== 0) failPending(new Error(`Now-playing worker exited with code ${code}`));
+	});
+
+	// The worker helps the bot; it should not be the reason the process stays up.
+	instance.unref();
+
+	worker = instance;
+	return instance;
+}
+
+export function startNowPlayingCard(job: Omit<NowPlayingCardJob, "id">): RunningCard {
+	const id = randomUUID();
+	const instance = ensureWorker();
+
+	const done = new Promise<{ edited: boolean }>((resolve, reject) => {
+		pending.set(id, { resolve, reject });
+	});
+
+	try {
+		instance.postMessage({ type: "card", job: { ...job, id } } satisfies WorkerRequest);
+	} catch (error) {
+		const entry = pending.get(id);
+		pending.delete(id);
+		entry?.reject(error instanceof Error ? error : new Error(String(error)));
+	}
+
+	return {
+		id,
+		cancel() {
+			try {
+				instance.postMessage({ type: "cancel", id } satisfies WorkerRequest);
+			} catch {
+				// The worker already exited; its pending jobs were rejected on exit.
+			}
+		},
+		done,
+	};
 }
