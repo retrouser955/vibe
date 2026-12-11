@@ -140,7 +140,7 @@ export default async function status({ interaction }: ChatInputCommandContext) {
 				value: `**CPU:** ${system.cpu}\n**RAM:** ${system.ram}`,
 			},
 			{
-				name: `${emojis.activity} Remdia Stats`,
+				name: `${emojis.activity} Remedia Stats`,
 				value: `**CPU:** ${remediaCpu}\n**RAM:** ${remediaRam}`,
 			},
 		);

@@ -7,15 +7,12 @@ const MAX_BYTES = 5 * 1024 * 1024;
 // Only hosts the extractors actually return thumbnails from. Keeping the list
 // tight stops the endpoint from becoming an open proxy, and the Activity loads
 // the result from its own origin so the CSP never sees a third-party image.
-const ALLOWED_HOSTS = new Set([
-	"img.youtube.com",
-	"lh3.googleusercontent.com",
-	"cdn-images.dzcdn.net",
-	"e-cdns-images.dzcdn.net",
-]);
+const ALLOWED_HOSTS = new Set(["img.youtube.com", "lh3.googleusercontent.com"]);
 
-// image proxy
-const ALLOWED_SUFFIXES = [".ytimg.com", ".scdn.co", ".spotifycdn.com"];
+// `.dzcdn.net` covers Deezer's several cover hosts (`e-cdn-images`, `e-cdns-images`,
+// `cdn-images`, ...); `.scdn.co` covers Spotify. The relay still requires an
+// `image/*` response and caps the body, so a suffix is not an open proxy.
+const ALLOWED_SUFFIXES = [".ytimg.com", ".scdn.co", ".spotifycdn.com", ".dzcdn.net"];
 
 function hostAllowed(hostname: string) {
 	return (
