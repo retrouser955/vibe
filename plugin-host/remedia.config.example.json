@@ -1,0 +1,21 @@
+{
+	"pluginHosts": [
+		{
+			"id": "sources-1",
+			"endpoint": "http://127.0.0.1:8080",
+			"auth": { "type": "bearer", "token": "env('SOURCE_TOKEN')" },
+			"allowInsecureHttp": true,
+			"allowPrivateNetwork": true,
+			"operations": [
+				{ "pluginId": "discord-player.source", "operation": "source.search" },
+				{ "pluginId": "discord-player.source", "operation": "source.related" },
+				{ "pluginId": "discord-player.source", "operation": "metadata.execute" },
+				{
+					"pluginId": "discord-player.source",
+					"operation": "source.stream",
+					"replaySafe": true
+				}
+			]
+		}
+	]
+}
