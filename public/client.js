@@ -88,6 +88,7 @@ const state = {
 	lyrics: { status: "idle", plain: "", lines: [], provider: "" },
 	lyricsSeq: 0,
 	lyricsActive: -1,
+	guildName: "",
 	guildIconURL: null,
 	expired: false,
 	presenceFailed: false,
@@ -294,31 +295,56 @@ function elapsedMs() {
 }
 
 function presenceAssets(thumbnail, title) {
-	if (typeof thumbnail !== "string" || !thumbnail) return undefined;
+	// Discord renders `large_text` as the last line of a Listening card even
+	// though it doubles as the large image's hover text, so it carries the
+	// server name.
+	const assets = {
+		large_text: clip(state.guildName || title || "Now playing", PRESENCE_TEXT_MAX),
+	};
 
-	let url;
-
-	try {
-		url = new URL(thumbnail);
-	} catch {
-		return undefined;
+	if (typeof thumbnail === "string" && thumbnail) {
+		try {
+			const url = new URL(thumbnail);
+			// Rich Presence assets are fetched by Discord, not the Activity proxy,
+			// so the raw absolute thumbnail URL is used instead of /api/thumbnail.
+			if (
+				(url.protocol === "https:" || url.protocol === "http:") &&
+				url.href.length <= PRESENCE_URL_MAX
+			) {
+				assets.large_image = url.href;
+			}
+		} catch {
+			// Ignore malformed thumbnails.
+		}
 	}
 
-	if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
-	if (url.href.length > PRESENCE_URL_MAX) return undefined;
+	if (typeof state.guildIconURL === "string" && state.guildIconURL.length <= PRESENCE_URL_MAX) {
+		assets.small_image = state.guildIconURL;
+	}
 
-	// Rich Presence assets are fetched by Discord, not the Activity proxy, so the
-	// raw absolute thumbnail URL is used instead of the /api/thumbnail relay.
-	return {
-		large_image: url.href,
-		large_text: clip(title || "Now playing", PRESENCE_TEXT_MAX),
-	};
+	return assets;
+}
+
+function presenceTimestamps(data) {
+	const now = Date.now();
+	const total = Math.max(0, Number(state.totalMs) || Number(data?.durationMS) || 0);
+	const start = Math.max(0, Math.floor((now - elapsedMs()) / 1000));
+	const timestamps = { start };
+
+	if (total > 0) {
+		// Clamp so a track that is already past its duration cannot produce an
+		// end instant in the past.
+		timestamps.end = Math.max(start + Math.round(total / 1000), Math.floor(now / 1000) + 1);
+	}
+
+	return timestamps;
 }
 
 let presenceSignature = "";
 
-// Listening presence for the current viewer. Discord renders a live timer from
-// timestamps.start, so the playback position is converted to a start instant.
+// Listening presence for the current viewer. Discord renders a live progress bar
+// from timestamps.start and timestamps.end, so the playback position becomes the
+// start instant and the track duration becomes the end instant.
 function syncPresence() {
 	if (!discordSdk || state.presenceFailed) return;
 
@@ -329,9 +355,7 @@ function syncPresence() {
 				details: clip(data.title || "Unknown title", PRESENCE_TEXT_MAX),
 				state: clip(data.author || "Unknown artist", PRESENCE_TEXT_MAX),
 				assets: presenceAssets(data.thumbnail, data.title),
-				timestamps: {
-					start: Math.max(0, Math.floor((Date.now() - elapsedMs()) / 1000)),
-				},
+				timestamps: presenceTimestamps(data),
 			}
 		: { type: 2, details: "Nothing playing" };
 
@@ -456,8 +480,12 @@ async function loadMeta() {
 		ui.guildName.textContent = guild.name || "Discord server";
 		ui.guildIcon.alt = guild.name ? `${guild.name} icon` : "";
 		setImage(ui.guildIcon, ui.guildFallback, guild.guildIconURL);
+		state.guildName = typeof guild.name === "string" ? guild.name : "";
 		state.guildIconURL = typeof guild.guildIconURL === "string" ? guild.guildIconURL : null;
 		if (!state.current) setFavicon(null);
+		// The guild name and icon feed the rich presence, so refresh it once the
+		// metadata arrives after a track.
+		syncPresence();
 	} catch (error) {
 		if (error.status !== 401) toast("Could not load your Discord profile.");
 	}
