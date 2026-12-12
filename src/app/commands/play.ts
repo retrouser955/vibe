@@ -17,21 +17,28 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 			try {
 				const prompt = autocompleteInteraction.options.getString("query", true).trim();
 
-				// let user type 3 characters first
-				if(!prompt || prompt.length < 3) return [];
+				if (prompt.length < 3) return [];
 
 				const values = await player.search(prompt);
-				
-				return values.tracks.map(v => {
-					return {
-						name: `${v.author.split(",")[0]} — ${v.title}`,
-						value: v.url
-					}
-				}).filter(v => v.name.length < 100).slice(0, 25);
+
+				return values.tracks
+					.flatMap((track) => {
+						const author = track.author?.split(",")[0]?.trim();
+						const title = track.title?.trim();
+
+						if (!author || !title || !track.url) return [];
+
+						const name = `${author} — ${title}`;
+
+						if (name.length > 100 || track.url.length > 100) return [];
+
+						return [{ name, value: track.url }];
+					})
+					.slice(0, 25);
 			} catch {
 				return [];
 			}
-		}
+		},
 	});
 
 	const values = await guardMusicCommand(interaction);
