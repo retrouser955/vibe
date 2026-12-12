@@ -38,6 +38,9 @@ lerna-debug.log*
 # local now-playing card renders (see scripts/render-preview.ts)
 preview
 
+# local-only audio experiments (see scripts/16d-stereo-test.mjs)
+scripts/16d-stereo-test.mjs
+
 # per-instance emoji config (copy assets/emojis/config.example.json)
 /assets/emojis/config.json
 
