@@ -15,18 +15,19 @@ export default async function play({ interaction }: ChatInputCommandContext) {
 		description: "The name of the track you want to play",
 		autocomplete: async ({ interaction: autocompleteInteraction }) => {
 			try {
-				const prompt = autocompleteInteraction.options.getString("query", true);
+				const prompt = autocompleteInteraction.options.getString("query", true).trim();
 
-				if(!prompt.trim()) return [];
+				// let user type 3 characters first
+				if(!prompt || prompt.length < 3) return [];
 
 				const values = await player.search(prompt);
 				
 				return values.tracks.map(v => {
 					return {
-						name: `${v.author} — ${v.title}`,
+						name: `${v.author.split(",")[0]} — ${v.title}`,
 						value: v.url
 					}
-				}).slice(0, 25);
+				}).filter(v => v.name.length < 100).slice(0, 25);
 			} catch {
 				return [];
 			}

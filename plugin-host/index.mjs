@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSourcePluginHost } from "@discord-player/plugin-host";
 import { createNodeMiddleware } from "@remedia/plugin-host/node";
-import { DeezerExtractor } from "discord-player-deezer";
+import { DeezerExtractor, DiskAudioCache } from "discord-player-deezer";
 import { SpotifyExtractor } from "discord-player-spotify";
 import { YoutubeExtractor } from "discord-player-youtubei";
 import { ProxyAgent } from "undici";
@@ -65,6 +65,7 @@ if (process.env["DEEZER_ARL"] && process.env["DEEZER_MASTER"]) {
 		arl: process.env["DEEZER_ARL"],
 		decryptionKey: process.env["DEEZER_MASTER"],
 		priority: 2,
+		cache
 	});
 }
 
