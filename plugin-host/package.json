@@ -23,6 +23,7 @@
 		"googlevideo": "5.0.1",
 		"simple-ytdl-core": "1.2.4",
 		"undici": "6.29.1",
-		"youtubei.js": "18.3.0"
+		"youtubei.js": "18.3.0",
+		"zod": "^4.6.7"
 	}
 }
