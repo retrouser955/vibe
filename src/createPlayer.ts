@@ -20,9 +20,10 @@ import { emojis } from "./lib/emojis.ts";
 import { startNowPlayingCard, type RunningCard } from "./lib/nowPlayingImage.ts";
 import { resolveRequester } from "./lib/nowPlayingRequester.ts";
 import { emitAudioFilters } from "./lib/filters.ts";
-import { DeezerExtractor } from "discord-player-deezer";
+import { DeezerExtractor, DiskAudioCache } from "discord-player-deezer";
 import { getVideoAnimatedThumbnail, getYouTubeVideoId } from "./lib/utils.ts";
 import { searchBestLyrics } from "./lib/lyrics.ts";
+import { getConfig } from "./lib/config.ts";
 
 /**
  * Runs audio on a remote `remedia-server` only when the URL and both Basic-auth
@@ -251,12 +252,24 @@ client.on(Events.Raw, (payload) => player.receive(payload));
 
 if (remediaNodes()[0]?.type === "embedded") {
 	if (process.env.DEEZER_ARL && process.env.DEEZER_MASTER) {
+		let config = getConfig();
+		let cache: DiskAudioCache | undefined = undefined;
+
+		if(config?.extractors?.deezer?.cache) {
+			cache = new DiskAudioCache(
+				typeof config.extractors.deezer.cache === "boolean" ?
+					undefined :
+					config.extractors.deezer.cache
+			)
+		}
+
 		// Deezer is faster than the other two and help reduce the rate limit of YT
 		// prio Deezer to be executed first
 		player.extractors.register(DeezerExtractor, {
 			arl: process.env.DEEZER_ARL,
 			decryptionKey: process.env.DEEZER_MASTER,
 			priority: 2,
+			cache
 		});
 	}
 	// @ts-ignore

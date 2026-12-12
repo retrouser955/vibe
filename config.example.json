@@ -1,0 +1,12 @@
+{
+    "extractors": {
+        "deezer": {
+            "cache": {
+                "directory": "./.cache/deezer/",
+                "maxSongs": 30,
+                "maxAge": 604800000,
+                "cleanupInterval": 3600000
+            }
+        }
+    }
+}

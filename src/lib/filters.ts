@@ -11,16 +11,22 @@ export const FFMPEG_AUDIO_FILTERS = {
 		"aecho=0.9:0.9:40|70:0.15|0.1",
 	],
 
+	// Three-band auto-pan blended 65/35 with the dry signal. apulsator averages
+	// 1 - amount/2 gain, so level_out restores each band before the mix; the
+	// limiter (level=0, no auto-level) only catches stack-induced peaks.
 	"16D": [
-		"acrossover=split=250 2500:order=4th[lo][mid][hi];" +
-			"[lo]apulsator=mode=sine:hz=0.05:amount=0.3[lo2];" +
-			"[mid]apulsator=mode=sine:hz=0.11:amount=0.6:offset_l=0:offset_r=0.5[mid2];" +
-			"[hi]apulsator=mode=sine:hz=0.17:amount=0.6:offset_l=0.25:offset_r=0.75[hi2];" +
-			"[lo2][mid2][hi2]amix=inputs=3:normalize=0",
-		"crossfeed=strength=0.4",
-		"lowpass=f=4000",
-		"aecho=0.9:0.9:40|70:0.15|0.1",
-		"bass=g=2:f=100:w=0.6",
+		"aformat=channel_layouts=stereo," +
+			"asplit=2[d16_dry][d16_fx];" +
+			"[d16_fx]acrossover=split=200 3000:order=4th[d16_lo][d16_mid][d16_hi];" +
+			"[d16_lo]apulsator=mode=triangle:hz=0.04:amount=0.2:level_out=1.11[d16_lo2];" +
+			"[d16_mid]apulsator=mode=triangle:hz=0.09:amount=0.7:level_out=1.54[d16_mid2];" +
+			"[d16_hi]apulsator=mode=triangle:hz=0.15:amount=0.8:level_out=1.67[d16_hi2];" +
+			"[d16_lo2][d16_mid2][d16_hi2]amix=inputs=3:normalize=0[d16_wet];" +
+			"[d16_dry][d16_wet]amix=inputs=2:weights=0.65 0.35:normalize=0",
+		"highpass=f=25",
+		"bass=g=2:f=90:w=0.6",
+		"volume=1.3",
+		"alimiter=limit=0.95:level=0:release=80",
 	],
 
 	Vaporwave: ["asetrate=38400", "aresample=48000", "aecho=0.8:0.88:60:0.4"],

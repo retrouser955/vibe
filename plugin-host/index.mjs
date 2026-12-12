@@ -7,6 +7,7 @@ import { DeezerExtractor } from "discord-player-deezer";
 import { SpotifyExtractor } from "discord-player-spotify";
 import { YoutubeExtractor } from "discord-player-youtubei";
 import { ProxyAgent } from "undici";
+import { getConfig } from "./config.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -49,6 +50,17 @@ const sourceHost = createSourcePluginHost({
 // Match the bot's extractor order: Deezer first when configured, then Spotify,
 // then YouTube. Deezer is faster and reduces YouTube rate limits.
 if (process.env["DEEZER_ARL"] && process.env["DEEZER_MASTER"]) {
+	const config = getConfig();
+	let cache = undefined;
+
+	if (config?.extractors?.deezer?.cache) {
+		cache = new DiskAudioCache(
+			typeof config.extractors.deezer.cache === "boolean" ?
+				undefined :
+				config.extractors.deezer.cache
+		)
+	}
+
 	await sourceHost.extractors.register(DeezerExtractor, {
 		arl: process.env["DEEZER_ARL"],
 		decryptionKey: process.env["DEEZER_MASTER"],
@@ -59,9 +71,9 @@ if (process.env["DEEZER_ARL"] && process.env["DEEZER_MASTER"]) {
 await sourceHost.extractors.register(SpotifyExtractor, {
 	...(process.env["SPOTIFY_CLIENT_ID"] && process.env["SPOTIFY_CLIENT_SECRET"]
 		? {
-				clientId: process.env["SPOTIFY_CLIENT_ID"],
-				clientSecret: process.env["SPOTIFY_CLIENT_SECRET"],
-			}
+			clientId: process.env["SPOTIFY_CLIENT_ID"],
+			clientSecret: process.env["SPOTIFY_CLIENT_SECRET"],
+		}
 		: {}),
 	...(process.env["SPOTIFY_MARKET"] ? { market: process.env["SPOTIFY_MARKET"] } : {}),
 });

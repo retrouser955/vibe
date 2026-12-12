@@ -43,3 +43,6 @@ preview
 
 # generated browser SDK (see scripts/vendor-sdk.mjs)
 public/vendor
+
+# Config file
+config.json
