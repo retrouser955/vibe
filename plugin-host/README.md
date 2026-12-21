@@ -43,6 +43,7 @@ npm start
 | `SPOTIFY_CLIENT_ID`    | No       | Spotify app id. Omit both id and secret to use anonymous mode.              |
 | `SPOTIFY_CLIENT_SECRET`| No       | Spotify app secret.                                                         |
 | `SPOTIFY_MARKET`       | No       | Optional Spotify market code, e.g. `US`.                                    |
+| `DEBUG`                | No       | Set to `true` to forward extractor diagnostics to stdout. Default off.       |
 
 Generate a token with:
 

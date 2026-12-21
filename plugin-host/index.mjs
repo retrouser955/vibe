@@ -47,6 +47,15 @@ const sourceHost = createSourcePluginHost({
 	},
 });
 
+// Standalone hosts have no Player subscribing to the runtime's debug events, so
+// discord-player-youtubei's diagnostics are dropped. Surface them on stdout
+// when DEBUG=true.
+if (process.env["DEBUG"] === "true") {
+	sourceHost.runtime.debug = (message) => {
+		console.log(message);
+	};
+}
+
 // Match the bot's extractor order: Deezer first when configured, then Spotify,
 // then YouTube. Deezer is faster and reduces YouTube rate limits.
 if (process.env["DEEZER_ARL"] && process.env["DEEZER_MASTER"]) {
